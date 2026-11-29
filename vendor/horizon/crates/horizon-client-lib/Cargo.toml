@@ -58,7 +58,7 @@ horizon-shader-api = { path = "../horizon-shader-api", optional = true }
 horizon-narrator = { path = "../horizon-narrator" }
 # Horizon mods: sandboxed WebAssembly components, off unless installed and turned on (docs/modding/src/how-to/content-mods.md).
 # Their runtime is the `mods` feature.
-horizon-mod-package = { path = "../horizon-mod-package", default-features = false, features = ["index", "junction"] }
+horizon-mod-package = { path = "../horizon-mod-package", default-features = false, features = ["junction"] }
 wgpu = { version = "30.0.1", default-features = false, features = ["std", "parking_lot", "vulkan", "metal", "wgsl", "naga-ir"], optional = true }
 winit = { version = "0.30.13", optional = true }
 pollster = "0.4"
@@ -130,7 +130,9 @@ test-publication-scope = []
 test-residency-observer = []
 default = ["audio", "controllers", "gfx"]
 # Graphics stack: renderer, window/input and shader translation. Absent from headless builds.
-gfx = ["dep:horizon-client-render", "dep:wgpu", "dep:winit", "dep:naga", "dep:horizon-client-input", "dep:horizon-hdr", "dep:horizon-shader-api", "dep:horizon-shaders"]
+gfx = ["dep:horizon-client-render", "dep:wgpu", "dep:winit", "dep:naga", "dep:horizon-client-input", "dep:horizon-hdr", "dep:horizon-shader-api", "dep:horizon-shaders", "mod-index"]
+# Mod registry index (Horizon-only). Never needed by a vanilla headless server.
+mod-index = ["horizon-mod-package/index"]
 # Dev-only: the ignored tracker-send benchmark uses the executable's allocator.
 tracker-send-bench = []
 # Sound output. Without it (and `controllers`) the program links neither libasound nor libudev on

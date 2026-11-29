@@ -59,7 +59,7 @@ horizon-friends = { path = "../horizon-friends", optional = true }
 horizon-narrator = { path = "../horizon-narrator" }
 # Horizon mods: sandboxed WebAssembly components, off unless installed and turned on (docs/modding/src/how-to/content-mods.md).
 # Their runtime is the `mods` feature.
-horizon-mod-package = { path = "../horizon-mod-package", default-features = false, features = ["index", "runtime-process"] }
+horizon-mod-package = { path = "../horizon-mod-package", default-features = false, features = ["runtime-process"] }
 wgpu = { version = "30.0.1", default-features = false, features = ["std", "parking_lot", "vulkan", "metal", "wgsl", "naga-ir"], optional = true }
 winit = { version = "0.30.13", optional = true }
 pollster = "0.4"
@@ -133,7 +133,7 @@ wgpu = { version = "30.0.1", default-features = false, features = ["gles"], opti
 upstream-parallel-mobs = ["horizon-gameplay/upstream-parallel-mobs"]
 default = ["audio", "controllers", "horizon-extras", "gfx"]
 # Graphics stack, off in headless server builds. Enables client-lib and render crate too.
-gfx = ["dep:horizon-client-render", "dep:wgpu", "dep:winit", "dep:naga", "dep:horizon-client-input", "dep:horizon-shader-api", "dep:horizon-shaders", "horizon-client-lib/gfx"]
+gfx = ["dep:horizon-client-render", "dep:wgpu", "dep:winit", "dep:naga", "dep:horizon-client-input", "dep:horizon-shader-api", "dep:horizon-shaders", "horizon-client-lib/gfx", "horizon-client-lib/mod-index"]
 # Scoped trait-mod installation for a mod's own tests.
 testing = []
 # Per-level-tick state digest for determinism checks (game/state_digest.rs).
