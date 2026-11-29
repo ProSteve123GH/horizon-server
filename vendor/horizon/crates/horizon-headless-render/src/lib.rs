@@ -266,3 +266,32 @@ pub use horizon_items::enchant;
 pub use horizon_items::item_data;
 pub use horizon_items::items;
 pub use horizon_items::random_sequences;
+
+// Additional modules referenced by the data-only renderer modules.
+#[path = "../../horizon-client-render/src/block_entity_cem.rs"]
+pub mod block_entity_cem;
+#[path = "../../horizon-client-render/src/carrier_fences.rs"]
+pub mod carrier_fences;
+#[path = "../../horizon-client-render/src/connected.rs"]
+pub mod connected;
+#[path = "../../horizon-client-render/src/fusion.rs"]
+pub mod fusion;
+#[path = "../../horizon-client-render/src/mod_animations.rs"]
+pub mod mod_animations;
+#[path = "../../horizon-client-render/src/mod_model_loaders.rs"]
+pub mod mod_model_loaders;
+#[path = "../../horizon-client-render/src/mod_sprite_sources.rs"]
+pub mod mod_sprite_sources;
+#[path = "../../horizon-client-render/src/pack_tags.rs"]
+pub mod pack_tags;
+#[path = "../../horizon-client-render/src/render_geometry.rs"]
+pub mod render_geometry;
+#[path = "../../horizon-client-render/src/settings_shell.rs"]
+pub mod settings_shell;
+#[path = "../../horizon-client-render/src/sprite_cache.rs"]
+pub mod sprite_cache;
+pub mod clipboard {}
+pub mod gamepad {}
+pub mod keybinds {}
+pub mod resource_source {}
+pub mod window {}
