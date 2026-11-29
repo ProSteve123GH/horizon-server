@@ -8,7 +8,11 @@ pub fn parse_identifier(text: &str) -> Option<String> {
         s.chars()
             .all(|c| matches!(c, 'a'..='z' | '0'..='9' | '_' | '.' | '-') || extra.contains(&c))
     };
-    (valid(namespace, &[]) && valid(path, &['/'])).then(|| format!("{namespace}:{path}"))
+    (!namespace.is_empty()
+        && !path.is_empty()
+        && valid(namespace, &[])
+        && valid(path, &['/']))
+    .then(|| format!("{namespace}:{path}"))
 }
 
 #[cfg(test)]

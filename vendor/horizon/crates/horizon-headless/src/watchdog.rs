@@ -70,6 +70,10 @@ impl Watchdog {
     /// How far behind the next due tick the loop currently is, in nanoseconds.
     pub fn behind_nanos(&self) -> u64 {
         let next = self.next_nanos.load(Ordering::Relaxed);
+        // The first tick has not been announced yet, so there is no deadline to be behind.
+        if next == 0 {
+            return 0;
+        }
         let now = u64::try_from(self.base.elapsed().as_nanos()).unwrap_or(u64::MAX);
         now.saturating_sub(next)
     }
