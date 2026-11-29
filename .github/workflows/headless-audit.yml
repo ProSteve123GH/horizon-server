@@ -1,0 +1,60 @@
+name: headless-audit
+
+# Tracking gate for the 0.0.2 headless-server work (branch headless-server).
+# This job is expected to FAIL while wgpu/winit/naga are still in the shipped graph.
+# It is non-blocking (continue-on-error) until the headless refactor lands; remove that flag
+# and keep the failure once HEADLESS.md stage 4 is complete.
+
+on:
+  pull_request:
+    branches: [server]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  RUST_TOOLCHAIN: 1.95.0
+
+jobs:
+  graphics-graph-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pinned Rust toolchain
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+            | sh -s -- -y --default-toolchain "$RUST_TOOLCHAIN" --profile minimal --no-modify-path
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+      - name: Report graphics packages in the shipped engine graph
+        run: |
+          set -u
+          status=0
+          {
+            echo "## Headless dependency audit"
+            echo
+            echo "Goal (HEADLESS.md): no wgpu/winit/naga in the shipped \`--features engine\` graph."
+            echo
+            for crate in wgpu winit naga; do
+              if cargo tree --locked --features engine -i "$crate" > "tree-$crate.txt" 2>&1; then
+                echo "### FOUND: $crate"
+                echo '```'
+                cat "tree-$crate.txt"
+                echo '```'
+                echo
+                status=1
+              else
+                echo "### absent: $crate"
+              fi
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$status" -ne 0 ]; then
+            echo "::warning::headless goal not met: graphics packages are still in the shipped graph"
+          else
+            echo "headless goal met: no graphics packages in shipped graph"
+          fi
+          exit "$status"
