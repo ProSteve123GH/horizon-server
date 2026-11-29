@@ -180,7 +180,7 @@ pub mod pvp;
 pub mod pvp_hud;
 #[path = "generated/random_source.rs"]
 pub mod random_source;
-pub mod resource_source { pub struct ResourceRoot; pub struct ResourceSource; pub fn stays_inside() -> bool { true } }
+pub mod resource_source { #[derive(Clone, Copy)] pub struct ResourceRoot; #[derive(Clone, Copy)] pub struct ResourceSource; #[derive(Clone, Copy)] pub struct Resource; pub fn stays_inside() -> bool { true } }
 #[path = "generated/screen_effects.rs"]
 pub mod screen_effects;
 #[path = "generated/sculk.rs"]
@@ -289,8 +289,8 @@ pub mod render_geometry;
 pub mod settings_shell;
 #[path = "generated/sprite_cache.rs"]
 pub mod sprite_cache;
-pub mod clipboard { pub struct Clipboard; pub struct EditShortcut; }
-pub mod gamepad { pub struct Button; pub struct PadSettings; pub struct PadState; pub struct ScrollArea; pub fn focus_step_rect() {} pub fn store() {} }
+pub mod clipboard { pub trait Clipboard {} pub struct EditShortcut; pub fn filter_text(s: &str) -> &str { s } }
+pub mod gamepad { #[derive(Clone, Copy)] pub struct Button; #[derive(Clone, Copy)] pub struct PadSettings; #[derive(Clone, Copy)] pub struct PadState; #[derive(Clone, Copy)] pub struct ScrollArea; pub fn focus_step_rect() {} pub mod store { pub static STORE: usize = 0; } }
 pub mod keybinds { pub struct KeyBinds; pub const MAPPINGS: usize = 0; pub fn display_name() {} pub fn key_code() {} pub fn mouse_button() {} }
 
 pub mod window { pub struct VideoMode; pub fn calculate_scale() -> f64 { 1.0 } }

@@ -1,7 +1,9 @@
 //! Minimal stand-ins for renderer-only modules used by headless data modules.
 #![allow(dead_code, non_camel_case_types)]
 pub mod chat {
+    #[derive(Clone, Copy)]
     pub struct ChatOptions;
+    #[derive(Clone, Copy)]
     pub struct ChatQol;
     pub fn inside() {}
     pub fn fill() {}
@@ -39,8 +41,11 @@ pub mod controller_ui {
     pub fn toggle() {}
 }
 pub mod crash {
+    #[derive(Clone, Copy)]
     pub struct ModCall;
+    #[derive(Clone, Copy)]
     pub struct ModGuard;
+    #[derive(Clone, Copy)]
     pub struct Report;
     pub fn enter_native_mod() {}
     pub fn release_tag() {}
@@ -65,9 +70,12 @@ pub mod crash {
 }
 pub mod gfx {
     pub const ADDITIVE_PARTICLE_OVERLAY: usize = 0;
+    #[derive(Clone, Copy)]
     pub struct Cull;
     pub const ENERGY_SWIRL_OVERLAY: usize = 0;
+    #[derive(Clone, Copy)]
     pub struct Frustum;
+    #[derive(Clone, Copy)]
     pub struct JoinedFrusta;
     pub const OIT_ENTITY: usize = 0;
     pub const SHADOW_OVERLAY: usize = 0;
@@ -99,8 +107,11 @@ pub mod gfx {
 }
 pub mod graphics {
     pub const FILE: usize = 0;
+    #[derive(Clone, Copy)]
     pub struct Graphics;
+    #[derive(Clone, Copy)]
     pub struct GraphicsApi;
+    #[derive(Clone, Copy)]
     pub struct ParallelTickMode;
     pub fn inside() {}
     pub fn fill() {}
@@ -156,13 +167,19 @@ pub mod hdr_calibration {
     pub fn toggle() {}
 }
 pub mod hud {
+    #[derive(Clone, Copy)]
     pub struct Blend;
+    #[derive(Clone, Copy)]
     pub struct GuiScale;
+    #[derive(Clone, Copy)]
     pub struct HudAtlas;
+    #[derive(Clone, Copy)]
     pub struct HudBatch;
+    #[derive(Clone, Copy)]
     pub struct HudVertex;
     pub const MAX_ATLAS_SIZE: usize = 0;
     pub const MOD_IMAGE_SPRITE: usize = 0;
+    #[derive(Clone, Copy)]
     pub struct Rect;
     pub const TRIM_SLOTS: usize = 0;
     pub const WORLD_ICON_SLOTS: usize = 0;
@@ -190,6 +207,7 @@ pub mod hud {
     pub fn store() {}
     pub fn api_context() {}
     pub fn toggle() {}
+    pub struct TextureFlags;
 }
 pub mod menu_blur {
     pub fn inside() {}
@@ -210,6 +228,7 @@ pub mod menu_blur {
     pub fn toggle() {}
 }
 pub mod mod_pipelines {
+    #[derive(Clone, Copy)]
     pub struct Pipelines;
     pub fn inside() {}
     pub fn fill() {}
@@ -229,8 +248,11 @@ pub mod mod_pipelines {
     pub fn toggle() {}
 }
 pub mod options_ui {
+    #[derive(Clone, Copy)]
     pub struct Event;
+    #[derive(Clone, Copy)]
     pub struct OptionsUi;
+    #[derive(Clone, Copy)]
     pub struct Page;
     pub fn inside() {}
     pub fn fill() {}
@@ -266,6 +288,8 @@ pub mod post_chain {
     pub fn store() {}
     pub fn api_context() {}
     pub fn toggle() {}
+    pub struct Extras;
+    pub struct InternalTarget;
 }
 pub mod preedit {
     pub fn report_caret() {}
@@ -287,6 +311,7 @@ pub mod preedit {
     pub fn toggle() {}
 }
 pub mod screen_draw {
+    #[derive(Clone, Copy)]
     pub struct RenderPhase;
     pub fn inside() {}
     pub fn fill() {}
@@ -304,6 +329,10 @@ pub mod screen_draw {
     pub fn store() {}
     pub fn api_context() {}
     pub fn toggle() {}
+    pub struct Draw;
+    pub struct Measure;
+    pub struct TextField;
+    pub struct Backdrop;
 }
 pub mod split_profiles {
     pub fn inside() {}
@@ -324,8 +353,11 @@ pub mod split_profiles {
     pub fn toggle() {}
 }
 pub mod ui {
+    #[derive(Clone, Copy)]
     pub struct Caret;
+    #[derive(Clone, Copy)]
     pub struct EditBox;
+    #[derive(Clone, Copy)]
     pub struct Scroll;
     pub fn action_button() {}
     pub fn blit_sprite() {}
