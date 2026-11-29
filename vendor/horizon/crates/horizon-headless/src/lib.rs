@@ -7,5 +7,6 @@
 pub mod events;
 pub mod identifier;
 pub mod lists;
+pub mod state;
 pub mod watchdog;
 pub mod whitelist;
