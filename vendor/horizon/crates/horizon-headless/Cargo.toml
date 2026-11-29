@@ -9,6 +9,8 @@ publish = false
 
 [dependencies]
 horizon-threads = { path = "../horizon-threads" }
+horizon-core = { path = "../horizon-core" }
+horizon-server-files = { path = "../horizon-server-files" }
 horizon-protocol = { path = "../horizon-protocol" }
 serde_json = "1.0.151"
 log = "0.4"
