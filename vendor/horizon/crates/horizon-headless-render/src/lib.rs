@@ -180,7 +180,7 @@ pub mod pvp;
 pub mod pvp_hud;
 #[path = "../../horizon-client-render/src/random_source.rs"]
 pub mod random_source;
-pub mod resource_source {}
+pub mod resource_source { pub struct ResourceRoot; pub struct ResourceSource; pub fn stays_inside() -> bool { true } }
 #[path = "../../horizon-client-render/src/screen_effects.rs"]
 pub mod screen_effects;
 #[path = "../../horizon-client-render/src/sculk.rs"]
@@ -290,8 +290,8 @@ pub mod render_geometry;
 pub mod settings_shell;
 #[path = "../../horizon-client-render/src/sprite_cache.rs"]
 pub mod sprite_cache;
-pub mod clipboard {}
-pub mod gamepad {}
-pub mod keybinds {}
+pub mod clipboard { pub struct Clipboard; pub struct EditShortcut; }
+pub mod gamepad { pub struct Button; pub struct PadSettings; pub struct PadState; pub struct ScrollArea; pub fn focus_step_rect() {} pub fn store() {} }
+pub mod keybinds { pub struct KeyBinds; pub const MAPPINGS: usize = 0; pub fn display_name() {} pub fn key_code() {} pub fn mouse_button() {} }
 pub mod resource_source {}
-pub mod window {}
+pub mod window { pub struct VideoMode; pub fn calculate_scale() -> f64 { 1.0 } }
