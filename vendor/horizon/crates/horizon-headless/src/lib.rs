@@ -4,6 +4,7 @@
 //! graphics/window/audio crate. The code is adapted from the pinned upstream dedicated server so
 //! the existing desktop/Android client remains untouched.
 
+pub mod events;
 pub mod identifier;
 pub mod watchdog;
 pub mod whitelist;
