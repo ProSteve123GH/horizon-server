@@ -15,6 +15,17 @@ default = []
 # Opt-in until the CI engine-link check type-verifies the direct entry seam.
 engine = [
     "dep:horizon-client",
+    "horizon-client/gfx",
+    "dep:horizon-mod-package",
+    "dep:horizon-engine-slots",
+    "dep:horizon-mod-api",
+    "dep:horizon-mod-points",
+    "dep:horizon-guest-stack",
+]
+# Headless engine seam: same dedicated server, no renderer/window/input dependency graph.
+# This feature is experimental and is type-checked by the headless-audit workflow.
+engine-headless = [
+    "dep:horizon-client",
     "dep:horizon-mod-package",
     "dep:horizon-engine-slots",
     "dep:horizon-mod-api",

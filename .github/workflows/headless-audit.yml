@@ -1,9 +1,9 @@
 name: headless-audit
 
 # Tracking gate for the 0.0.2 headless-server work (branch headless-server).
-# This job is expected to FAIL while wgpu/winit/naga are still in the shipped graph.
-# It is non-blocking (continue-on-error) until the headless refactor lands; remove that flag
-# and keep the failure once HEADLESS.md stage 4 is complete.
+# The graphics-graph-audit job is expected to FAIL while the shipped `engine` build still links
+# wgpu/winit/naga. The headless-* jobs exercise the experimental `engine-headless` feature and are
+# non-blocking until the refactor lands (HEADLESS.md stages 2-4).
 
 on:
   pull_request:
@@ -23,38 +23,56 @@ jobs:
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
-
       - name: Install pinned Rust toolchain
         run: |
           curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
             | sh -s -- -y --default-toolchain "$RUST_TOOLCHAIN" --profile minimal --no-modify-path
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-
       - name: Report graphics packages in the shipped engine graph
+        run: bash scripts/audit_headless_graph.sh engine
+
+  headless-graph-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Rust toolchain
         run: |
-          set -u
-          status=0
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+            | sh -s -- -y --default-toolchain "$RUST_TOOLCHAIN" --profile minimal --no-modify-path
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - name: Report graphics packages in the experimental headless graph
+        run: bash scripts/audit_headless_graph.sh engine-headless
+
+  headless-typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Rust toolchain
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+            | sh -s -- -y --default-toolchain "$RUST_TOOLCHAIN" --profile minimal --no-modify-path
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: headless-${{ env.RUST_TOOLCHAIN }}
+      - name: Type-check the headless engine seam
+        env:
+          CARGO_BUILD_JOBS: 2
+        run: |
           {
-            echo "## Headless dependency audit"
+            echo "## Headless type-check"
             echo
-            echo "Goal (HEADLESS.md): no wgpu/winit/naga in the shipped \`--features engine\` graph."
-            echo
-            for crate in wgpu winit naga; do
-              if cargo tree --locked --features engine -i "$crate" > "tree-$crate.txt" 2>&1; then
-                echo "### FOUND: $crate"
-                echo '```'
-                cat "tree-$crate.txt"
-                echo '```'
-                echo
-                status=1
-              else
-                echo "### absent: $crate"
-              fi
-            done
+            echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-          if [ "$status" -ne 0 ]; then
-            echo "::warning::headless goal not met: graphics packages are still in the shipped graph"
-          else
-            echo "headless goal met: no graphics packages in shipped graph"
+          set -o pipefail
+          cargo check --locked --no-default-features --features engine-headless 2>&1 | tee headless-check.log
+          code=$?
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          if [ "$code" -ne 0 ]; then
+            echo "::warning::headless type-check failed; see job log for source-level blockers"
           fi
-          exit "$status"
+          exit "$code"
