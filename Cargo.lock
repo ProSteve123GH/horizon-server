@@ -1194,6 +1194,7 @@ dependencies = [
  "horizon-game-discovery",
  "horizon-guest-stack",
  "horizon-hdr",
+ "horizon-headless-render",
  "horizon-hooks",
  "horizon-items",
  "horizon-java-properties",
@@ -1383,6 +1384,59 @@ dependencies = [
  "wayland-client",
  "wayland-protocols",
  "wgpu",
+]
+
+[[package]]
+name = "horizon-headless-render"
+version = "0.1.0"
+dependencies = [
+ "ab_glyph",
+ "base64",
+ "bytemuck",
+ "chrono",
+ "flate2",
+ "glam",
+ "half",
+ "horizon-assets",
+ "horizon-client-core",
+ "horizon-command",
+ "horizon-core",
+ "horizon-engine-slots",
+ "horizon-guest-stack",
+ "horizon-hooks",
+ "horizon-items",
+ "horizon-mod-api-macros",
+ "horizon-mod-package",
+ "horizon-mod-runtime",
+ "horizon-mod-vocab",
+ "horizon-narrator",
+ "horizon-optifine",
+ "horizon-perf-format",
+ "horizon-polytone",
+ "horizon-protocol",
+ "horizon-shader-api-stub",
+ "horizon-shaders-stub",
+ "horizon-system",
+ "horizon-threads",
+ "horizon-world",
+ "image-webp",
+ "log",
+ "lz4_flex",
+ "miniz_oxide 0.8.9",
+ "png",
+ "pollster",
+ "rustix 1.1.6",
+ "serde",
+ "serde_json",
+ "sha1",
+ "sha2",
+ "smallvec",
+ "symphonia",
+ "unicode-bidi",
+ "ureq",
+ "winit-stub",
+ "zip",
+ "zune-jpeg",
 ]
 
 [[package]]
@@ -1679,6 +1733,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "horizon-shader-api-stub"
+version = "0.0.0"
+
+[[package]]
 name = "horizon-shaders"
 version = "0.1.0"
 dependencies = [
@@ -1688,6 +1746,10 @@ dependencies = [
  "png",
  "zip",
 ]
+
+[[package]]
+name = "horizon-shaders-stub"
+version = "0.0.0"
 
 [[package]]
 name = "horizon-system"
@@ -4824,6 +4886,10 @@ dependencies = [
  "x11rb",
  "xkbcommon-dl",
 ]
+
+[[package]]
+name = "winit-stub"
+version = "0.0.0"
 
 [[package]]
 name = "winnow"

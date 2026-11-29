@@ -1,0 +1,107 @@
+name: headless-audit
+
+# Tracking gate for the 0.0.2 headless-server work (branch headless-server).
+# The graphics-graph-audit job is expected to FAIL while the shipped `engine` build still links
+# wgpu/winit/naga. The headless-* jobs exercise the experimental `engine-headless` feature and are
+# non-blocking until the refactor lands (HEADLESS.md stages 2-4).
+
+on:
+  pull_request:
+    branches: [server]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  RUST_TOOLCHAIN: 1.95.0
+
+jobs:
+  graphics-graph-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Rust toolchain
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+            | sh -s -- -y --default-toolchain "$RUST_TOOLCHAIN" --profile minimal --no-modify-path
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - name: Report graphics packages in the shipped engine graph
+        run: bash scripts/audit_headless_graph.sh engine
+
+  headless-graph-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Rust toolchain
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+            | sh -s -- -y --default-toolchain "$RUST_TOOLCHAIN" --profile minimal --no-modify-path
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - name: Report graphics packages in the experimental headless graph
+        run: bash scripts/audit_headless_graph.sh engine-headless
+
+  headless-typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Rust toolchain
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+            | sh -s -- -y --default-toolchain "$RUST_TOOLCHAIN" --profile minimal --no-modify-path
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: headless-${{ env.RUST_TOOLCHAIN }}
+      - name: Type-check the headless engine seam
+        env:
+          CARGO_BUILD_JOBS: 2
+        run: |
+          {
+            echo "## Headless type-check"
+            echo
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          set -o pipefail
+          cargo check --locked --no-default-features --features engine-headless 2>&1 | tee headless-check.log
+          code=$?
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          if [ "$code" -ne 0 ]; then
+            echo "::warning::headless type-check failed; see job log for source-level blockers"
+          fi
+          exit "$code"
+
+  headless-shim-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Rust toolchain
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+            | sh -s -- -y --default-toolchain "$RUST_TOOLCHAIN" --profile minimal --no-modify-path
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: headless-shim-${{ env.RUST_TOOLCHAIN }}
+      - name: Type-check the headless renderer shim alone
+        env:
+          CARGO_BUILD_JOBS: 2
+        run: |
+          {
+            echo "## Headless renderer shim type-check"
+            echo
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          set -o pipefail
+          cargo check --manifest-path vendor/horizon/crates/horizon-headless-render/Cargo.toml 2>&1 | tee shim-check.log
+          code=$?
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          exit "$code"
