@@ -1,0 +1,37 @@
+name: regenerate-locks
+
+# One-off helper for the experimental headless branch: resolve Cargo.lock after making graphics
+# dependencies optional, and upload the resolved lockfiles for commit. No release artifacts.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  RUST_TOOLCHAIN: 1.95.0
+
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Rust toolchain
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+            | sh -s -- -y --default-toolchain "$RUST_TOOLCHAIN" --profile minimal --no-modify-path
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - name: Resolve root lockfile
+        run: cargo metadata --format-version 1 > /dev/null
+      - name: Resolve engine-link probe lockfile
+        working-directory: experiments/engine-link
+        run: cargo metadata --format-version 1 > /dev/null
+      - uses: actions/upload-artifact@v4
+        with:
+          name: generated-locks
+          path: |
+            Cargo.lock
+            experiments/engine-link/Cargo.lock
+          if-no-files-found: error

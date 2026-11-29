@@ -36,7 +36,9 @@ status=0
       log "absent: $crate in $mode graph"
     fi
   done
-} >> "$summary"
+} > "headless-report-$mode.txt"
+cat "headless-report-$mode.txt"
+cat "headless-report-$mode.txt" >> "$summary"
 
 if [ "$status" -eq 0 ]; then
   log "no graphics packages found in $mode graph"
