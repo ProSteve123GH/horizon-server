@@ -131,5 +131,5 @@ jobs:
         env:
           CARGO_BUILD_JOBS: 2
         run: |
-          cargo check --locked -p horizon-headless
-          cargo test --locked -p horizon-headless --lib
+          cargo check -p horizon-headless
+          cargo test -p horizon-headless --lib

@@ -84,7 +84,10 @@ impl Watchdog {
         while self.running.load(Ordering::Relaxed) {
             let behind = self.behind_nanos();
             if behind > max {
-                let stack = self.server.stack(Duration::from_secs(5));
+                let stack = self
+                    .server
+                    .stack(Duration::from_secs(5))
+                    .unwrap_or_else(|_| "stack unavailable".to_owned());
                 let took = behind as f64 / 1e9;
                 let should = self.tick_nanos.load(Ordering::Relaxed) as f64 / 1e9;
                 let message = format!(
