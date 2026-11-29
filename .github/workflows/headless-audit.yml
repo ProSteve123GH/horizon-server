@@ -101,7 +101,7 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           set -o pipefail
-          cargo check --locked -p horizon-headless-render 2>&1 | tee shim-check.log
+          cargo check --manifest-path vendor/horizon/crates/horizon-headless-render/Cargo.toml 2>&1 | tee shim-check.log
           code=$?
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           exit "$code"
