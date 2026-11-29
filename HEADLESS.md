@@ -14,8 +14,11 @@ yet compile under that feature**: 139 renderer modules are re-exported through `
 logical server needs 13 renderer modules with no headless implementation (`save.rs` alone
 references 20 of them). Two data-only modules (`fast_hash`, `random_source`) now have headless
 implementations in `vendor/horizon/crates/horizon-client/src/headless_compat.rs`; the remaining
-modules still need data-only replacements or call-site gating. This document records the evidence
-and the work remaining before a 0.0.2
+modules still need data-only replacements or call-site gating. A transitive-closure measurement of
+the modules the logical server needs reaches **122 of the 139** renderer re-exports; **16** of those
+contain real graphics code (`gfx`, `graphics`, `font`-adjacent UI, `particles`, `streaming` helpers,
+etc.). That is why this is a crate-level port, not a shim-sized change. This document records the
+evidence and the work remaining before a 0.0.2
 release can be claimed. No acceptance criterion has been weakened and no runtime claim is made.
 
 ## Verified evidence (read-only inspection, no builds run)
