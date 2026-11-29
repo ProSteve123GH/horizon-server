@@ -4,10 +4,16 @@
 renderer/window/input code) in the shipped build graph, while preserving the working Android ARM64
 server behaviour that produced v0.0.1.
 
-**Status on branch `headless-server`: NOT ACHIEVED.** This document records the verified blocker,
-the measurement that rules out the tempting shortcuts, and the staged work required before a
-0.0.2 release can be claimed. No acceptance criterion has been weakened and no runtime claim is
-made for this branch.
+**Status on branch `headless-server`: NOT ACHIEVED — but the dependency-graph part of stage 4 is
+now proven.** CI run `46275831572`, job `headless-graph-audit`, reports `absent: wgpu`,
+`absent: winit`, `absent: naga` and `no graphics packages found in engine-headless graph` for
+`cargo tree --features engine-headless`. The experimental root feature `engine-headless` and the
+`gfx` feature boundaries in the vendored client/client-lib crates are in place. **The code does not
+yet compile under that feature**: 139 renderer modules are re-exported through `client_lib.rs`,
+114 of them are referenced elsewhere, 76 of 151 local client-lib modules import them, and the
+logical server needs 13 renderer modules with no headless implementation (`save.rs` alone
+references 20 of them). This document records the evidence and the work remaining before a 0.0.2
+release can be claimed. No acceptance criterion has been weakened and no runtime claim is made.
 
 ## Verified evidence (read-only inspection, no builds run)
 
