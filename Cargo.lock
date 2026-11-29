@@ -1414,6 +1414,8 @@ dependencies = [
  "horizon-perf-format",
  "horizon-polytone",
  "horizon-protocol",
+ "horizon-shader-api-stub",
+ "horizon-shaders-stub",
  "horizon-system",
  "horizon-threads",
  "horizon-world",
@@ -1423,6 +1425,7 @@ dependencies = [
  "miniz_oxide 0.8.9",
  "png",
  "pollster",
+ "rustix 1.1.6",
  "serde",
  "serde_json",
  "sha1",
@@ -1431,6 +1434,7 @@ dependencies = [
  "symphonia",
  "unicode-bidi",
  "ureq",
+ "winit-stub",
  "zip",
  "zune-jpeg",
 ]
@@ -1729,6 +1733,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "horizon-shader-api-stub"
+version = "0.0.0"
+
+[[package]]
 name = "horizon-shaders"
 version = "0.1.0"
 dependencies = [
@@ -1738,6 +1746,10 @@ dependencies = [
  "png",
  "zip",
 ]
+
+[[package]]
+name = "horizon-shaders-stub"
+version = "0.0.0"
 
 [[package]]
 name = "horizon-system"
@@ -4874,6 +4886,10 @@ dependencies = [
  "x11rb",
  "xkbcommon-dl",
 ]
+
+[[package]]
+name = "winit-stub"
+version = "0.0.0"
 
 [[package]]
 name = "winnow"
