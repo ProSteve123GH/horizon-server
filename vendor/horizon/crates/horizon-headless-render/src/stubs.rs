@@ -104,6 +104,10 @@ pub mod gfx {
     pub fn store() {}
     pub fn api_context() {}
     pub fn toggle() {}
+    pub const TERRAIN_MODEL_SOLID_OVERLAY: usize = 0;
+    pub const TERRAIN_MODEL_CUTOUT_OVERLAY: usize = 0;
+    pub const TERRAIN_MODEL_CUTOUT_MIPPED_OVERLAY: usize = 0;
+    pub fn mark_oit() {}
 }
 pub mod graphics {
     pub const FILE: usize = 0;
@@ -129,6 +133,7 @@ pub mod graphics {
     pub fn store() {}
     pub fn api_context() {}
     pub fn toggle() {}
+    pub enum LeafCullingMode { None }
 }
 pub mod graphics_ui {
     pub fn inside() {}
@@ -208,6 +213,8 @@ pub mod hud {
     pub fn api_context() {}
     pub fn toggle() {}
     pub struct TextureFlags;
+    pub const PACK_ICON_SIZE: usize = 0;
+    pub const PACK_ICON_SLOTS: usize = 0;
 }
 pub mod menu_blur {
     pub fn inside() {}
@@ -387,4 +394,8 @@ pub mod ui {
     pub fn store() {}
     pub fn api_context() {}
     pub fn toggle() {}
+    pub fn java_whitespace() {}
+    pub fn scrolling_text() {}
+    pub fn scrollbar_sprites() {}
+    pub fn scrollbar_thumb() {}
 }
