@@ -294,3 +294,8 @@ pub mod gamepad { pub struct Button; pub struct PadSettings; pub struct PadState
 pub mod keybinds { pub struct KeyBinds; pub const MAPPINGS: usize = 0; pub fn display_name() {} pub fn key_code() {} pub fn mouse_button() {} }
 
 pub mod window { pub struct VideoMode; pub fn calculate_scale() -> f64 { 1.0 } }
+
+// Compile-only stubs for items referenced by the included data modules.
+pub mod key_names {}
+pub mod api_context {}
+pub mod d { pub fn clip() {} pub fn label_width() -> usize { 0 } }

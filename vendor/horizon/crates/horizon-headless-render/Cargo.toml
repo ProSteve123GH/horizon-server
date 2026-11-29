@@ -61,5 +61,10 @@ horizon-narrator = { path = "../horizon-narrator" }
 horizon-system = { path = "../horizon-system" }
 symphonia = { version = "0.5", default-features = false, features = ["ogg", "vorbis"] }
 
+winit = { package = "winit-stub", path = "../horizon-headless-stubs/winit" }
+horizon_shader_api = { package = "horizon-shader-api-stub", path = "../horizon-headless-stubs/shader-api" }
+horizon_shaders = { package = "horizon-shaders-stub", path = "../horizon-headless-stubs/shaders" }
+rustix = { version = "1", default-features = false, features = ["std", "time"] }
+
 [lints]
 workspace = true
