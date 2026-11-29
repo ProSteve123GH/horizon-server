@@ -196,7 +196,7 @@ pub mod hud {
     pub fn grey_png() {}
     pub fn read_png() {}
     pub fn rgba() {}
-    pub fn sprite_modifiers() {}
+    pub mod sprite_modifiers {}
     pub fn inside() {}
     pub fn fill() {}
     pub const GRAY: usize = 0;
