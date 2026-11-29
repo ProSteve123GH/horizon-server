@@ -111,3 +111,25 @@ jobs:
             release/horizon-server-aarch64-linux-android
             release/horizon-server-aarch64-linux-android.sha256
           if-no-files-found: error
+
+  headless-crate-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Rust toolchain
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+            | sh -s -- -y --default-toolchain "$RUST_TOOLCHAIN" --profile minimal --no-modify-path
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: headless-crate-${{ env.RUST_TOOLCHAIN }}
+      - name: Type-check the standalone headless server state crate
+        working-directory: vendor/horizon
+        env:
+          CARGO_BUILD_JOBS: 2
+        run: |
+          cargo check --locked -p horizon-headless
+          cargo test --locked -p horizon-headless --lib
