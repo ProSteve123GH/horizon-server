@@ -3,8 +3,40 @@
 pub mod chat {
     pub struct ChatOptions;
     pub struct ChatQol;
+    pub fn inside() {}
+    pub fn fill() {}
+    pub const GRAY: usize = 0;
+    pub fn blit() {}
+    pub fn string_widget() {}
+    pub fn label_lines() {}
+    pub fn button() {}
+    pub fn sprite() {}
+    pub const WHITE: usize = 0;
+    pub fn label() {}
+    pub fn text() {}
+    pub fn tooltip() {}
+    pub fn centered_text() {}
+    pub fn store() {}
+    pub fn api_context() {}
+    pub fn toggle() {}
 }
 pub mod controller_ui {
+    pub fn inside() {}
+    pub fn fill() {}
+    pub const GRAY: usize = 0;
+    pub fn blit() {}
+    pub fn string_widget() {}
+    pub fn label_lines() {}
+    pub fn button() {}
+    pub fn sprite() {}
+    pub const WHITE: usize = 0;
+    pub fn label() {}
+    pub fn text() {}
+    pub fn tooltip() {}
+    pub fn centered_text() {}
+    pub fn store() {}
+    pub fn api_context() {}
+    pub fn toggle() {}
 }
 pub mod crash {
     pub struct ModCall;
@@ -14,6 +46,22 @@ pub mod crash {
     pub fn release_tag() {}
     pub fn set_detail() {}
     pub fn version() {}
+    pub fn inside() {}
+    pub fn fill() {}
+    pub const GRAY: usize = 0;
+    pub fn blit() {}
+    pub fn string_widget() {}
+    pub fn label_lines() {}
+    pub fn button() {}
+    pub fn sprite() {}
+    pub const WHITE: usize = 0;
+    pub fn label() {}
+    pub fn text() {}
+    pub fn tooltip() {}
+    pub fn centered_text() {}
+    pub fn store() {}
+    pub fn api_context() {}
+    pub fn toggle() {}
 }
 pub mod gfx {
     pub const ADDITIVE_PARTICLE_OVERLAY: usize = 0;
@@ -33,16 +81,79 @@ pub mod gfx {
     pub fn pack_timing() {}
     pub fn sprite_split() {}
     pub fn world_primitives() {}
+    pub fn inside() {}
+    pub fn fill() {}
+    pub const GRAY: usize = 0;
+    pub fn blit() {}
+    pub fn string_widget() {}
+    pub fn label_lines() {}
+    pub fn button() {}
+    pub const WHITE: usize = 0;
+    pub fn label() {}
+    pub fn text() {}
+    pub fn tooltip() {}
+    pub fn centered_text() {}
+    pub fn store() {}
+    pub fn api_context() {}
+    pub fn toggle() {}
 }
 pub mod graphics {
     pub const FILE: usize = 0;
     pub struct Graphics;
     pub struct GraphicsApi;
     pub struct ParallelTickMode;
+    pub fn inside() {}
+    pub fn fill() {}
+    pub const GRAY: usize = 0;
+    pub fn blit() {}
+    pub fn string_widget() {}
+    pub fn label_lines() {}
+    pub fn button() {}
+    pub fn sprite() {}
+    pub const WHITE: usize = 0;
+    pub fn label() {}
+    pub fn text() {}
+    pub fn tooltip() {}
+    pub fn centered_text() {}
+    pub fn store() {}
+    pub fn api_context() {}
+    pub fn toggle() {}
 }
 pub mod graphics_ui {
+    pub fn inside() {}
+    pub fn fill() {}
+    pub const GRAY: usize = 0;
+    pub fn blit() {}
+    pub fn string_widget() {}
+    pub fn label_lines() {}
+    pub fn button() {}
+    pub fn sprite() {}
+    pub const WHITE: usize = 0;
+    pub fn label() {}
+    pub fn text() {}
+    pub fn tooltip() {}
+    pub fn centered_text() {}
+    pub fn store() {}
+    pub fn api_context() {}
+    pub fn toggle() {}
 }
 pub mod hdr_calibration {
+    pub fn inside() {}
+    pub fn fill() {}
+    pub const GRAY: usize = 0;
+    pub fn blit() {}
+    pub fn string_widget() {}
+    pub fn label_lines() {}
+    pub fn button() {}
+    pub fn sprite() {}
+    pub const WHITE: usize = 0;
+    pub fn label() {}
+    pub fn text() {}
+    pub fn tooltip() {}
+    pub fn centered_text() {}
+    pub fn store() {}
+    pub fn api_context() {}
+    pub fn toggle() {}
 }
 pub mod hud {
     pub struct Blend;
@@ -64,26 +175,153 @@ pub mod hud {
     pub fn read_png() {}
     pub fn rgba() {}
     pub fn sprite_modifiers() {}
+    pub fn inside() {}
+    pub fn fill() {}
+    pub const GRAY: usize = 0;
+    pub fn blit() {}
+    pub fn string_widget() {}
+    pub fn label_lines() {}
+    pub fn button() {}
+    pub const WHITE: usize = 0;
+    pub fn label() {}
+    pub fn text() {}
+    pub fn tooltip() {}
+    pub fn centered_text() {}
+    pub fn store() {}
+    pub fn api_context() {}
+    pub fn toggle() {}
 }
 pub mod menu_blur {
+    pub fn inside() {}
+    pub fn fill() {}
+    pub const GRAY: usize = 0;
+    pub fn blit() {}
+    pub fn string_widget() {}
+    pub fn label_lines() {}
+    pub fn button() {}
+    pub fn sprite() {}
+    pub const WHITE: usize = 0;
+    pub fn label() {}
+    pub fn text() {}
+    pub fn tooltip() {}
+    pub fn centered_text() {}
+    pub fn store() {}
+    pub fn api_context() {}
+    pub fn toggle() {}
 }
 pub mod mod_pipelines {
     pub struct Pipelines;
+    pub fn inside() {}
+    pub fn fill() {}
+    pub const GRAY: usize = 0;
+    pub fn blit() {}
+    pub fn string_widget() {}
+    pub fn label_lines() {}
+    pub fn button() {}
+    pub fn sprite() {}
+    pub const WHITE: usize = 0;
+    pub fn label() {}
+    pub fn text() {}
+    pub fn tooltip() {}
+    pub fn centered_text() {}
+    pub fn store() {}
+    pub fn api_context() {}
+    pub fn toggle() {}
 }
 pub mod options_ui {
     pub struct Event;
     pub struct OptionsUi;
     pub struct Page;
+    pub fn inside() {}
+    pub fn fill() {}
+    pub const GRAY: usize = 0;
+    pub fn blit() {}
+    pub fn string_widget() {}
+    pub fn label_lines() {}
+    pub fn button() {}
+    pub fn sprite() {}
+    pub const WHITE: usize = 0;
+    pub fn label() {}
+    pub fn text() {}
+    pub fn tooltip() {}
+    pub fn centered_text() {}
+    pub fn store() {}
+    pub fn api_context() {}
+    pub fn toggle() {}
 }
 pub mod post_chain {
+    pub fn inside() {}
+    pub fn fill() {}
+    pub const GRAY: usize = 0;
+    pub fn blit() {}
+    pub fn string_widget() {}
+    pub fn label_lines() {}
+    pub fn button() {}
+    pub fn sprite() {}
+    pub const WHITE: usize = 0;
+    pub fn label() {}
+    pub fn text() {}
+    pub fn tooltip() {}
+    pub fn centered_text() {}
+    pub fn store() {}
+    pub fn api_context() {}
+    pub fn toggle() {}
 }
 pub mod preedit {
     pub fn report_caret() {}
+    pub fn inside() {}
+    pub fn fill() {}
+    pub const GRAY: usize = 0;
+    pub fn blit() {}
+    pub fn string_widget() {}
+    pub fn label_lines() {}
+    pub fn button() {}
+    pub fn sprite() {}
+    pub const WHITE: usize = 0;
+    pub fn label() {}
+    pub fn text() {}
+    pub fn tooltip() {}
+    pub fn centered_text() {}
+    pub fn store() {}
+    pub fn api_context() {}
+    pub fn toggle() {}
 }
 pub mod screen_draw {
     pub struct RenderPhase;
+    pub fn inside() {}
+    pub fn fill() {}
+    pub const GRAY: usize = 0;
+    pub fn blit() {}
+    pub fn string_widget() {}
+    pub fn label_lines() {}
+    pub fn button() {}
+    pub fn sprite() {}
+    pub const WHITE: usize = 0;
+    pub fn label() {}
+    pub fn text() {}
+    pub fn tooltip() {}
+    pub fn centered_text() {}
+    pub fn store() {}
+    pub fn api_context() {}
+    pub fn toggle() {}
 }
 pub mod split_profiles {
+    pub fn inside() {}
+    pub fn fill() {}
+    pub const GRAY: usize = 0;
+    pub fn blit() {}
+    pub fn string_widget() {}
+    pub fn label_lines() {}
+    pub fn button() {}
+    pub fn sprite() {}
+    pub const WHITE: usize = 0;
+    pub fn label() {}
+    pub fn text() {}
+    pub fn tooltip() {}
+    pub fn centered_text() {}
+    pub fn store() {}
+    pub fn api_context() {}
+    pub fn toggle() {}
 }
 pub mod ui {
     pub struct Caret;
@@ -107,4 +345,14 @@ pub mod ui {
     pub fn tiled_sized() {}
     pub fn tooltip() {}
     pub fn tooltip_menu() {}
+    pub fn inside() {}
+    pub fn fill() {}
+    pub const GRAY: usize = 0;
+    pub fn string_widget() {}
+    pub fn label_lines() {}
+    pub const WHITE: usize = 0;
+    pub fn centered_text() {}
+    pub fn store() {}
+    pub fn api_context() {}
+    pub fn toggle() {}
 }
