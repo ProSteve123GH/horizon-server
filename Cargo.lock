@@ -1194,6 +1194,7 @@ dependencies = [
  "horizon-game-discovery",
  "horizon-guest-stack",
  "horizon-hdr",
+ "horizon-headless-render",
  "horizon-hooks",
  "horizon-items",
  "horizon-java-properties",
@@ -1383,6 +1384,50 @@ dependencies = [
  "wayland-client",
  "wayland-protocols",
  "wgpu",
+]
+
+[[package]]
+name = "horizon-headless-render"
+version = "0.1.0"
+dependencies = [
+ "ab_glyph",
+ "base64",
+ "bytemuck",
+ "chrono",
+ "flate2",
+ "glam",
+ "half",
+ "horizon-assets",
+ "horizon-client-core",
+ "horizon-command",
+ "horizon-core",
+ "horizon-engine-slots",
+ "horizon-guest-stack",
+ "horizon-hooks",
+ "horizon-items",
+ "horizon-mod-api-macros",
+ "horizon-mod-package",
+ "horizon-mod-runtime",
+ "horizon-mod-vocab",
+ "horizon-perf-format",
+ "horizon-protocol",
+ "horizon-threads",
+ "horizon-world",
+ "image-webp",
+ "log",
+ "lz4_flex",
+ "miniz_oxide 0.8.9",
+ "png",
+ "pollster",
+ "serde",
+ "serde_json",
+ "sha1",
+ "sha2",
+ "smallvec",
+ "unicode-bidi",
+ "ureq",
+ "zip",
+ "zune-jpeg",
 ]
 
 [[package]]
