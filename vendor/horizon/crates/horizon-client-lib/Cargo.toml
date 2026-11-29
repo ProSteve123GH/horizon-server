@@ -26,6 +26,7 @@ horizon-assets = { path = "../horizon-assets" }
 horizon-client-core = { path = "../horizon-client-core" }
 horizon-client-input = { path = "../horizon-client-input", optional = true }
 horizon-client-render = { path = "../horizon-client-render", optional = true }
+horizon-headless-render = { path = "../horizon-headless-render", optional = true }
 horizon-command = { path = "../horizon-command" }
 horizon-items = { path = "../horizon-items" }
 horizon-core = { path = "../horizon-core" }
@@ -133,6 +134,8 @@ default = ["audio", "controllers", "gfx"]
 gfx = ["dep:horizon-client-render", "dep:wgpu", "dep:winit", "dep:naga", "dep:horizon-client-input", "dep:horizon-hdr", "dep:horizon-shader-api", "dep:horizon-shaders", "mod-index"]
 # Mod registry index (Horizon-only). Never needed by a vanilla headless server.
 mod-index = ["horizon-mod-package/index"]
+# Headless data-only renderer replacements; mutually exclusive with `gfx`.
+headless-gfx = ["dep:horizon-headless-render"]
 # Dev-only: the ignored tracker-send benchmark uses the executable's allocator.
 tracker-send-bench = []
 # Sound output. Without it (and `controllers`) the program links neither libasound nor libudev on

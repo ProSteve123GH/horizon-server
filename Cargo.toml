@@ -26,6 +26,7 @@ engine = [
 # This feature is experimental and is type-checked by the headless-audit workflow.
 engine-headless = [
     "dep:horizon-client",
+    "horizon-client/headless-gfx",
     "dep:horizon-mod-package",
     "dep:horizon-engine-slots",
     "dep:horizon-mod-api",

@@ -133,6 +133,7 @@ wgpu = { version = "30.0.1", default-features = false, features = ["gles"], opti
 upstream-parallel-mobs = ["horizon-gameplay/upstream-parallel-mobs"]
 default = ["audio", "controllers", "horizon-extras", "gfx"]
 # Graphics stack, off in headless server builds. Enables client-lib and render crate too.
+headless-gfx = ["horizon-client-lib/headless-gfx"]
 gfx = ["dep:horizon-client-render", "dep:wgpu", "dep:winit", "dep:naga", "dep:horizon-client-input", "dep:horizon-shader-api", "dep:horizon-shaders", "horizon-client-lib/gfx", "horizon-client-lib/mod-index"]
 # Scoped trait-mod installation for a mod's own tests.
 testing = []
