@@ -51,7 +51,7 @@ getrandom = "0.3"
 # The dedicated server's anticheat, off unless server.toml's [anticheat] turns it on (docs/anticheat.md).
 horizon-anticheat = { path = "../horizon-anticheat" }
 # Shader packs: reading them and turning their GLSL into naga modules.
-horizon-shaders = { path = "../horizon-shaders" }
+horizon-shaders = { path = "../horizon-shaders", optional = true }
 # Horizon's own shader packs: the format, the stages and the check (docs/shaders.md).
 horizon-shader-api = { path = "../horizon-shader-api", optional = true }
 # The narrator (GameNarrator): text-to-speech of chat, system messages and screens.
@@ -130,7 +130,7 @@ test-publication-scope = []
 test-residency-observer = []
 default = ["audio", "controllers", "gfx"]
 # Graphics stack: renderer, window/input and shader translation. Absent from headless builds.
-gfx = ["dep:horizon-client-render", "dep:wgpu", "dep:winit", "dep:naga", "dep:horizon-client-input", "dep:horizon-hdr", "dep:horizon-shader-api"]
+gfx = ["dep:horizon-client-render", "dep:wgpu", "dep:winit", "dep:naga", "dep:horizon-client-input", "dep:horizon-hdr", "dep:horizon-shader-api", "dep:horizon-shaders"]
 # Dev-only: the ignored tracker-send benchmark uses the executable's allocator.
 tracker-send-bench = []
 # Sound output. Without it (and `controllers`) the program links neither libasound nor libudev on
