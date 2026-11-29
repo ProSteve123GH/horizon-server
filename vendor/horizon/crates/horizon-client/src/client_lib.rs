@@ -22,6 +22,10 @@ pub mod powder_snow;
 mod test_log;
 #[cfg(test)]
 mod test_resources;
+#[cfg(not(feature = "gfx"))]
+pub mod headless_compat;
+#[cfg(not(feature = "gfx"))]
+pub use headless_compat::{fast_hash, random_source};
 #[cfg(feature = "gfx")]
 pub use horizon_client_render::{
     assets, atlas_sources, audio, auth, autotune, ban_notice, bidi, biome, block_edit,
