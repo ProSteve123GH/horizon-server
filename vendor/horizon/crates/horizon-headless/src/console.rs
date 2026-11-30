@@ -533,6 +533,11 @@ mod tests {
             uuid,
             address: "127.0.0.1".parse().unwrap(),
         });
+        host.players.push(OnlinePlayer {
+            name: "IpGuest".to_owned(),
+            uuid: 2,
+            address: "10.0.0.9".parse().unwrap(),
+        });
         dispatch(&mut host, &mut state, &path, "ban Kim0 greetings");
         assert!(state.lists.lock().unwrap().bans.entries().len() == 1);
         assert_eq!(host.kicked.len(), 1);
