@@ -149,3 +149,14 @@ ran `cargo check --locked --no-default-features --features engine-headless` and 
 with no errors. The same job then built the release binary in 1m39s and passed the zero-graphics
 audit. This confirms the graphics-free **skeleton** type-checks; `entry::run` still fails loudly
 with `headless engine loop is not ported yet`, so it is not a running server.
+
+## Console/lifecycle evidence (2026-11-30)
+
+CI run `46368499972`, job `headless-linux-x86_64`, verified:
+- fresh directory without `eula.txt`: exit 2, no EULA file written;
+- explicit `eula=true` plus piped `stop`: console thread ran, printed `Saving players` and
+  `Saving worlds`, and the process exited with the explicit `gameplay loop is not ported yet`
+  diagnostic. The zero-graphics audit still passed.
+
+This is a portable lifecycle shell, not a Minecraft server: there is no world, network listener,
+tick loop or vanilla client. The remaining port backlog above is unchanged.
