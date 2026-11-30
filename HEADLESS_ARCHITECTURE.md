@@ -167,3 +167,20 @@ The headless-engine planning and architecture direction recorded in this documen
 planning with **engineering-capable GPT 6**. Implementation, CI changes and the evidence recorded
 here were produced by the OpenCode agent on branch `headless-engine`; no runtime or release claim
 is implied by this attribution.
+
+## Stage 4 slice 1 (2026-11-30): dedicated console commands
+
+`horizon-headless/src/console.rs` ports `DedicatedServer.handleConsoleInputs`'s own commands:
+`stop`, `save-all`, `save-on`/`save-off`, `list [uuids]`, `op`/`deop`, `whitelist on|off|list|reload|add|remove`,
+`ban`, `ban-ip`, `pardon`, `pardon-ip`, `banlist`, `kick`, `say`, `help`. Game/network side effects go
+through a narrow `ConsoleHost` trait (kick, save, sync-ops, game-command dispatch, online players).
+
+CI run `46510260816`: 20/20 crate tests pass, both headless targets build with zero graphics deps, and
+the Linux smoke test shows `Stopping the server`, `Saving players`, `Saving worlds` after a piped
+`stop`. This is a real console, not a game: the tick loop, world and network are still unported, and
+`entry::run` still ends with `headless gameplay loop is not ported yet`.
+
+Note on strings: the vendored `vendor/horizon/AGENTS.md` requires translation keys for user-facing
+game strings. This new crate has no lang/Text dependency yet, so console replies are vanilla's plain
+en_us text and `ConsoleHost` is the seam through which a translating host can render them. This
+reading is recorded so it can be revisited when the crate takes a text dependency.
