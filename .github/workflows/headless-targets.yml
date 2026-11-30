@@ -148,6 +148,8 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           key: headless-linux-${{ env.RUST_TOOLCHAIN }}
+      - name: Type-check the headless engine feature
+        run: cargo check --locked --no-default-features --features engine-headless
       - name: Build headless Linux x86_64 executable
         run: cargo build --locked --release --no-default-features --features engine-headless --target x86_64-unknown-linux-gnu
       - name: Audit zero graphics dependencies
