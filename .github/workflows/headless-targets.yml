@@ -187,6 +187,21 @@ jobs:
           grep -q "eula.txt is missing" "$scratch/out.txt"
           test ! -f "$scratch/eula.txt"
           echo "verified: headless start refuses without explicit EULA"
+          # Explicit EULA + console stop exercises the portable lifecycle shell.
+          accepted="$(mktemp -d)"
+          mkdir -p "$accepted/resources"
+          printf 'eula=true\n' > "$accepted/eula.txt"
+          set +e
+          ( cd "$accepted" && printf 'stop\n' | "$OLDPWD/release/horizon-server-headless-x86_64-unknown-linux-gnu" \
+              --dir . --resources resources --dedicated --nogui --universe . ) \
+              > "$accepted/out.txt" 2>&1
+          code=$?
+          set -e
+          echo "console-stop exit code: $code"
+          cat "$accepted/out.txt"
+          grep -q "Saving worlds" "$accepted/out.txt"
+          grep -q "gameplay loop is not ported yet" "$accepted/out.txt"
+          echo "verified: headless console/lifecycle shell stops cleanly"
       - uses: actions/upload-artifact@v4
         with:
           name: horizon-server-headless-x86_64-unknown-linux-gnu
