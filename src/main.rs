@@ -145,7 +145,14 @@ fn run_bootstrap(dir: &Path, args: &[String]) -> Result<(), String> {
 /// Returns a process exit code. Kept separate from `main` so the CLI can be exercised in tests.
 fn run(args: &[String], injected_answer: Option<&str>) -> i32 {
     if engine::is_internal_invocation(args) {
-        return match engine::run_internal(&args[1..]) {
+        // The supervisor's env-var handoff leaves the first argv entry intact (it is `--resources`).
+        // Only strip a leading private flag when that handoff was actually used.
+        let engine_args: &[String] = if args.first().is_some_and(|arg| arg == engine::INTERNAL_FLAG) {
+            &args[1..]
+        } else {
+            args
+        };
+        return match engine::run_internal(engine_args) {
             Ok(()) => 0,
             Err(error) => {
                 eprintln!("horizon-server: internal engine mode: {error}");

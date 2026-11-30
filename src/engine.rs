@@ -17,7 +17,7 @@ pub fn is_internal_invocation(args: &[String]) -> bool {
         || args.first().is_some_and(|argument| argument == INTERNAL_FLAG)
 }
 
-#[cfg(feature = "engine")]
+#[cfg(all(feature = "engine", not(feature = "engine-headless")))]
 fn run_engine_seam(_args: &[String]) -> Result<(), String> {
     // Direct dedicated-server entry, deliberately NOT horizon_game::main(): that function
     // unconditionally starts the mod host (wasmtime), which this product forbids.
@@ -61,7 +61,12 @@ fn run_engine_seam(_args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
-#[cfg(not(feature = "engine"))]
+#[cfg(feature = "engine-headless")]
+fn run_engine_seam(args: &[String]) -> Result<(), String> {
+    horizon_headless::entry::run(args)
+}
+
+#[cfg(all(not(feature = "engine"), not(feature = "engine-headless")))]
 fn run_engine_seam(_args: &[String]) -> Result<(), String> {
     Err(concat!(
         "headless engine is not integrated yet: supervisor/engine single-binary dispatch is ",
