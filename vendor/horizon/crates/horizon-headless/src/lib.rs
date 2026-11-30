@@ -9,6 +9,7 @@ pub mod events;
 pub mod hooks;
 pub mod identifier;
 pub mod lists;
+pub mod properties;
 pub mod state;
 pub mod status;
 pub mod watchdog;
