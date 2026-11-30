@@ -133,3 +133,109 @@ jobs:
         run: |
           cargo check -p horizon-headless
           cargo test -p horizon-headless --lib
+
+  headless-linux-x86_64:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Rust toolchain
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+            | sh -s -- -y --default-toolchain "$RUST_TOOLCHAIN" --profile minimal --no-modify-path
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: headless-linux-${{ env.RUST_TOOLCHAIN }}
+      - name: Build headless Linux x86_64 executable
+        run: cargo build --locked --release --no-default-features --features engine-headless --target x86_64-unknown-linux-gnu
+      - name: Audit zero graphics dependencies
+        run: |
+          for crate in wgpu winit naga; do
+            if cargo tree --locked --no-default-features --features engine-headless \
+                --target x86_64-unknown-linux-gnu -i "$crate" >/dev/null 2>&1; then
+              echo "::error::graphics crate in headless graph: $crate"
+              exit 1
+            fi
+          done
+          echo "verified: headless Linux graph has no wgpu/winit/naga"
+      - name: Smoke test and package
+        run: |
+          mkdir -p release
+          install -m 0755 target/x86_64-unknown-linux-gnu/release/horizon-server \
+            release/horizon-server-headless-x86_64-unknown-linux-gnu
+          ( cd release && sha256sum horizon-server-headless-x86_64-unknown-linux-gnu \
+              > horizon-server-headless-x86_64-unknown-linux-gnu.sha256 )
+          file release/horizon-server-headless-x86_64-unknown-linux-gnu
+          release/horizon-server-headless-x86_64-unknown-linux-gnu --version
+          release/horizon-server-headless-x86_64-unknown-linux-gnu --help >/dev/null
+      - uses: actions/upload-artifact@v4
+        with:
+          name: horizon-server-headless-x86_64-unknown-linux-gnu
+          path: |
+            release/horizon-server-headless-x86_64-unknown-linux-gnu
+            release/horizon-server-headless-x86_64-unknown-linux-gnu.sha256
+          if-no-files-found: error
+
+  headless-android-arm64:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Rust toolchain and Android target
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+            | sh -s -- -y --default-toolchain "$RUST_TOOLCHAIN" --profile minimal \
+                --no-modify-path --target aarch64-linux-android
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: headless-android-${{ env.RUST_TOOLCHAIN }}
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/ndk
+          key: ndk-28.2.13676358-linux
+      - name: Install pinned Android NDK
+        run: |
+          if [ ! -f "$RUNNER_TEMP/ndk/android-ndk-r28c/source.properties" ]; then
+            curl -fL --retry 3 -o "$RUNNER_TEMP/android-ndk-r28c-linux.zip" \
+              "https://dl.google.com/android/repository/android-ndk-r28c-linux.zip"
+            unzip -q "$RUNNER_TEMP/android-ndk-r28c-linux.zip" -d "$RUNNER_TEMP/ndk"
+          fi
+          grep -q "Pkg.Revision = 28.2.13676358" "$RUNNER_TEMP/ndk/android-ndk-r28c/source.properties"
+      - name: Build headless Android ARM64 executable
+        run: |
+          NDK="$RUNNER_TEMP/ndk/android-ndk-r28c/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          export CC_aarch64_linux_android="$NDK/aarch64-linux-android28-clang"
+          export CXX_aarch64_linux_android="$NDK/aarch64-linux-android28-clang++"
+          export AR_aarch64_linux_android="$NDK/llvm-ar"
+          export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$NDK/aarch64-linux-android28-clang"
+          export PATH="$NDK:$PATH"
+          cargo build --locked --release --no-default-features --features engine-headless --target aarch64-linux-android
+      - name: Audit zero graphics dependencies
+        run: |
+          for crate in wgpu winit naga; do
+            if cargo tree --locked --no-default-features --features engine-headless \
+                --target aarch64-linux-android -i "$crate" >/dev/null 2>&1; then
+              echo "::error::graphics crate in headless graph: $crate"
+              exit 1
+            fi
+          done
+          echo "verified: headless Android graph has no wgpu/winit/naga"
+      - name: Package
+        run: |
+          mkdir -p release
+          install -m 0755 target/aarch64-linux-android/release/horizon-server \
+            release/horizon-server-headless-aarch64-linux-android
+          ( cd release && sha256sum horizon-server-headless-aarch64-linux-android \
+              > horizon-server-headless-aarch64-linux-android.sha256 )
+          file release/horizon-server-headless-aarch64-linux-android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: horizon-server-headless-aarch64-linux-android
+          path: |
+            release/horizon-server-headless-aarch64-linux-android
+            release/horizon-server-headless-aarch64-linux-android.sha256
+          if-no-files-found: error
