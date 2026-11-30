@@ -6,6 +6,7 @@
 
 pub mod config;
 pub mod events;
+pub mod hooks;
 pub mod identifier;
 pub mod lists;
 pub mod state;
