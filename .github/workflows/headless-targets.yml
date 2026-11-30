@@ -170,6 +170,21 @@ jobs:
           file release/horizon-server-headless-x86_64-unknown-linux-gnu
           release/horizon-server-headless-x86_64-unknown-linux-gnu --version
           release/horizon-server-headless-x86_64-unknown-linux-gnu --help >/dev/null
+          # Fresh directory: no EULA acceptance must never start a server.
+          scratch="$(mktemp -d)"
+          mkdir -p "$scratch/resources"
+          set +e
+          ( cd "$scratch" && "$OLDPWD/release/horizon-server-headless-x86_64-unknown-linux-gnu" \
+              --dir . --resources resources --dedicated --nogui --universe . ) \
+              > "$scratch/out.txt" 2>&1
+          code=$?
+          set -e
+          echo "fresh-dir exit code: $code"
+          cat "$scratch/out.txt"
+          test "$code" -ne 0
+          grep -q "eula=true" "$scratch/out.txt"
+          test ! -f "$scratch/eula.txt"
+          echo "verified: headless start refuses without explicit EULA"
       - uses: actions/upload-artifact@v4
         with:
           name: horizon-server-headless-x86_64-unknown-linux-gnu
