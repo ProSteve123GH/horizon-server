@@ -182,7 +182,7 @@ jobs:
           echo "fresh-dir exit code: $code"
           cat "$scratch/out.txt"
           test "$code" -ne 0
-          grep -q "eula=true" "$scratch/out.txt"
+          grep -q "eula.txt is missing" "$scratch/out.txt"
           test ! -f "$scratch/eula.txt"
           echo "verified: headless start refuses without explicit EULA"
       - uses: actions/upload-artifact@v4
