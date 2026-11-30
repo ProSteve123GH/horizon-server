@@ -141,3 +141,11 @@ Attempted shortcut that is **ruled out by CI**: the generated renderer shim on `
 produced 357, then 62, then 1,108 compiler errors (`E0599` 418, `E0609` 225, `E0061` 181) because
 the remaining code calls the real renderer API (388 distinct `wgpu::` paths across 162 files).
 Another shim iteration cannot close this gap; steps 1-5 are required.
+
+## Explicit type-check evidence (2026-11-30)
+
+CI run `46364275863`, job `headless-linux-x86_64`, step `Type-check the headless engine feature`
+ran `cargo check --locked --no-default-features --features engine-headless` and finished in 38.62s
+with no errors. The same job then built the release binary in 1m39s and passed the zero-graphics
+audit. This confirms the graphics-free **skeleton** type-checks; `entry::run` still fails loudly
+with `headless engine loop is not ported yet`, so it is not a running server.
