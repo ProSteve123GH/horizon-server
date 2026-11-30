@@ -135,16 +135,16 @@ fn run_with_input(startup: &DedicatedStartup, input: Option<Vec<String>>) -> Res
             for line in commands {
                 let line = line.trim();
                 if line.eq_ignore_ascii_case("stop") || line.eq_ignore_ascii_case("/stop") {
-                    log::info!("Stopping server");
+                    eprintln!("Stopping server");
                     stop_flag.store(true, std::sync::atomic::Ordering::Relaxed);
                     break;
                 }
                 if line.eq_ignore_ascii_case("help") || line.eq_ignore_ascii_case("/help") {
-                    log::info!("Available headless console commands: stop, help, status");
+                    eprintln!("Available headless console commands: stop, help, status");
                 } else if line.eq_ignore_ascii_case("status") {
-                    log::info!("headless console shell: gameplay engine is not ported yet");
+                    eprintln!("headless console shell: gameplay engine is not ported yet");
                 } else if !line.is_empty() {
-                    log::warn!("unknown headless console command: {line}");
+                    eprintln!("unknown headless console command: {line}");
                 }
             }
         })
@@ -152,8 +152,8 @@ fn run_with_input(startup: &DedicatedStartup, input: Option<Vec<String>>) -> Res
     while !stop.load(std::sync::atomic::Ordering::Relaxed) {
         std::thread::sleep(std::time::Duration::from_millis(20));
     }
-    log::info!("Saving players");
-    log::info!("Saving worlds");
+    eprintln!("Saving players");
+    eprintln!("Saving worlds");
     Err(concat!(
         "headless gameplay loop is not ported yet: the console/lifecycle shell ran, but the ",
         "dedicated tick loop still lives on the Game type"
