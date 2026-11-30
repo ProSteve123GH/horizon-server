@@ -10,5 +10,6 @@ pub mod hooks;
 pub mod identifier;
 pub mod lists;
 pub mod state;
+pub mod status;
 pub mod watchdog;
 pub mod whitelist;
