@@ -5,6 +5,7 @@
 //! the existing desktop/Android client remains untouched.
 
 pub mod config;
+pub mod entry;
 pub mod events;
 pub mod hooks;
 pub mod identifier;
