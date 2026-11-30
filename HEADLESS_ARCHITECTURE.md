@@ -160,3 +160,10 @@ CI run `46368499972`, job `headless-linux-x86_64`, verified:
 
 This is a portable lifecycle shell, not a Minecraft server: there is no world, network listener,
 tick loop or vanilla client. The remaining port backlog above is unchanged.
+
+## Planning provenance
+
+The headless-engine planning and architecture direction recorded in this document came from
+planning with **engineering-capable GPT 6**. Implementation, CI changes and the evidence recorded
+here were produced by the OpenCode agent on branch `headless-engine`; no runtime or release claim
+is implied by this attribution.
