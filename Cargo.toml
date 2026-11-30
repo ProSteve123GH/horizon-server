@@ -22,7 +22,11 @@ engine = [
     "dep:horizon-guest-stack",
 ]
 
+# Experimental headless engine mode: graphics-free startup skeleton. It does NOT yet run the game loop.
+engine-headless = ["dep:horizon-headless"]
+
 [dependencies]
+horizon-headless = { path = "vendor/horizon/crates/horizon-headless", optional = true }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha1 = "0.10"
