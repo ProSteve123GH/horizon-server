@@ -73,10 +73,7 @@ pub fn prepare(args: &[String]) -> Result<DedicatedStartup, String> {
             &mut horizon_server_files::properties::SystemEntropy::default(),
         )
         .map_err(|error| format!("server.properties: {error}"))?;
-        properties
-            .get("level-name")
-            .map(str::to_owned)
-            .unwrap_or_else(|| "world".to_owned())
+        properties.level_name.clone()
     } else {
         "world".to_owned()
     };
@@ -102,10 +99,14 @@ fn run_with(startup: &DedicatedStartup) -> Result<(), String> {
     let (_console_tx, console_rx) = std::sync::mpsc::channel();
     let mut state = ServerState::new(lists, console_rx, HorizonOptions::default());
     state.view = (10, 10);
+    let properties_path = startup.universe.join("server.properties");
+    let props = horizon_server_files::properties::ServerProperties::from_file(
+        &properties_path,
+        &mut horizon_server_files::properties::SystemEntropy::default(),
+    )
+    .map_err(|error| format!("server.properties: {error}"))?;
     config::set_setup(Setup {
-        props: horizon_server_files::properties::ServerProperties::defaults(
-            &mut horizon_server_files::properties::SystemEntropy::default(),
-        ),
+        props,
         universe: startup.universe.clone(),
         level_name: startup.level_name.clone(),
         port: startup.port,
