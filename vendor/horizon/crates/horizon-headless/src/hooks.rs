@@ -52,7 +52,7 @@ pub trait EntityCounts {
 
 /// The advancement tree access used by `/advancement` transfer handling.
 pub trait Advancements {
-    fn has advancement(&self, id: &str) -> bool;
+    fn has_advancement(&self, id: &str) -> bool;
 }
 
 /// A minimal in-memory implementation, useful for tests and for early headless builds.
