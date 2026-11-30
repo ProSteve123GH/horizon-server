@@ -125,6 +125,16 @@ impl ServerState {
         }
     }
 
+    /// Ticks per second over the last few seconds.
+    pub fn tps(&self) -> f64 {
+        match (self.ticks.front(), self.ticks.back()) {
+            (Some(first), Some(last)) if self.ticks.len() > 1 => {
+                (self.ticks.len() - 1) as f64 / last.duration_since(*first).as_secs_f64().max(1e-9)
+            }
+            _ => 0.0,
+        }
+    }
+
     /// Record one tick in the rate history, keeping the last 100 instants.
     pub fn record_tick(&mut self, now: Instant) {
         self.ticks.push_back(now);
