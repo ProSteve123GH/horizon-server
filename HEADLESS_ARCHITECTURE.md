@@ -93,3 +93,19 @@ Do not port `player`, `serving`, `window`, `renderer`, `frame_graph`, `view_frus
   where feasible.
 - Android ARM64: pinned NDK build, ELF/architecture/artifact audits, owner-run tablet/phone plan.
 - Only after both pass: version bump, checksums, release notes with validation levels.
+
+## Milestone reached (2026-11-30): graphics-free executable skeleton
+
+CI run `46361080555` on this branch built **two** executables with
+`--no-default-features --features engine-headless`:
+
+- `horizon-server-headless-x86_64-unknown-linux-gnu` — ELF64 x86-64, 1,530,329-byte artifact,
+  `--version` printed `horizon-server 0.0.1 (Minecraft 26.3)`, `--help` succeeded.
+- `horizon-server-headless-aarch64-linux-android` — ELF64 AArch64, Android 28, NDK r28c,
+  1,432,755-byte artifact.
+
+Both jobs audited `cargo tree --features engine-headless -i <crate>` and reported
+`verified: headless ... graph has no wgpu/winit/naga`. This is a **build/audit result only**:
+`horizon_headless::entry::run` currently fails loudly with `headless engine loop is not ported yet`.
+It is not a running server, not a parity result, and not a release. The remaining work is the
+dedicated tick loop and renderer-coupled module split described above.
