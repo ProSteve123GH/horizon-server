@@ -118,9 +118,8 @@ fn run_with_input(startup: &DedicatedStartup, input: Option<Vec<String>>) -> Res
         started: std::time::Instant::now(),
         allow_missing_mods: false,
     });
-    // Console thread: the dedicated loop's stdin handling, without Game/command dispatch.
-    let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
-    let stop_flag = stop.clone();
+    // Dedicated console: the vanilla commands that only touch server state (ported in
+    // `crate::console`), with game/network dispatch deferred to the host until the tick loop lands.
     let commands = input.unwrap_or_else(|| {
         use std::io::BufRead;
         std::io::stdin()
@@ -129,28 +128,27 @@ fn run_with_input(startup: &DedicatedStartup, input: Option<Vec<String>>) -> Res
             .map_while(Result::ok)
             .collect()
     });
-    std::thread::Builder::new()
-        .name("Server console".to_owned())
-        .spawn(move || {
-            for line in commands {
-                let line = line.trim();
-                if line.eq_ignore_ascii_case("stop") || line.eq_ignore_ascii_case("/stop") {
-                    eprintln!("Stopping server");
-                    stop_flag.store(true, std::sync::atomic::Ordering::Relaxed);
-                    break;
-                }
-                if line.eq_ignore_ascii_case("help") || line.eq_ignore_ascii_case("/help") {
-                    eprintln!("Available headless console commands: stop, help, status");
-                } else if line.eq_ignore_ascii_case("status") {
-                    eprintln!("headless console shell: gameplay engine is not ported yet");
-                } else if !line.is_empty() {
-                    eprintln!("unknown headless console command: {line}");
-                }
-            }
-        })
-        .map_err(|error| format!("cannot start console thread: {error}"))?;
-    while !stop.load(std::sync::atomic::Ordering::Relaxed) {
-        std::thread::sleep(std::time::Duration::from_millis(20));
+    struct Host;
+    impl crate::console::ConsoleHost for Host {
+        fn console_reply(&mut self, line: &str) {
+            eprintln!("{line}");
+        }
+    }
+    let mut host = Host;
+    let mut stopping = false;
+    for line in commands {
+        let line = line.trim();
+        if line.is_empty() {
+            continue;
+        }
+        let outcome = crate::console::dispatch(&mut host, &mut state, &properties_path, line);
+        if outcome == crate::console::Outcome::Stop {
+            stopping = true;
+            break;
+        }
+    }
+    if !stopping {
+        eprintln!("Console closed without `stop`; the headless engine cannot tick yet, so it exits.");
     }
     eprintln!("Saving players");
     eprintln!("Saving worlds");

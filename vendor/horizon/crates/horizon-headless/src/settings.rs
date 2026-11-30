@@ -67,6 +67,18 @@ pub fn set_using_whitelist(
     store_property(path, "white-list", on.to_string());
 }
 
+/// `MinecraftServer.setAutoSave`: returns true when the flag actually changed, which is what the
+/// `save-on` and `save-off` replies report.
+pub fn set_auto_save(lists: &Arc<Mutex<Lists>>, enabled: bool) -> bool {
+    if let Ok(mut lists) = lists.lock() {
+        let changed = lists.autosave != enabled;
+        lists.autosave = enabled;
+        changed
+    } else {
+        false
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
