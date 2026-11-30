@@ -95,6 +95,11 @@ pub fn run(args: &[String]) -> Result<(), String> {
 }
 
 fn run_with(startup: &DedicatedStartup) -> Result<(), String> {
+    run_with_input(startup, None)
+}
+
+/// Run the portable console/lifecycle shell. `input` lets tests drive commands without stdin.
+fn run_with_input(startup: &DedicatedStartup, input: Option<Vec<String>>) -> Result<(), String> {
     let lists = Arc::new(Mutex::new(Lists::load()));
     let (_console_tx, console_rx) = std::sync::mpsc::channel();
     let mut state = ServerState::new(lists, console_rx, HorizonOptions::default());
@@ -113,9 +118,45 @@ fn run_with(startup: &DedicatedStartup) -> Result<(), String> {
         started: std::time::Instant::now(),
         allow_missing_mods: false,
     });
+    // Console thread: the dedicated loop's stdin handling, without Game/command dispatch.
+    let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let stop_flag = stop.clone();
+    let commands = input.unwrap_or_else(|| {
+        use std::io::BufRead;
+        std::io::stdin()
+            .lock()
+            .lines()
+            .map_while(Result::ok)
+            .collect()
+    });
+    std::thread::Builder::new()
+        .name("Server console".to_owned())
+        .spawn(move || {
+            for line in commands {
+                let line = line.trim();
+                if line.eq_ignore_ascii_case("stop") || line.eq_ignore_ascii_case("/stop") {
+                    log::info!("Stopping server");
+                    stop_flag.store(true, std::sync::atomic::Ordering::Relaxed);
+                    break;
+                }
+                if line.eq_ignore_ascii_case("help") || line.eq_ignore_ascii_case("/help") {
+                    log::info!("Available headless console commands: stop, help, status");
+                } else if line.eq_ignore_ascii_case("status") {
+                    log::info!("headless console shell: gameplay engine is not ported yet");
+                } else if !line.is_empty() {
+                    log::warn!("unknown headless console command: {line}");
+                }
+            }
+        })
+        .map_err(|error| format!("cannot start console thread: {error}"))?;
+    while !stop.load(std::sync::atomic::Ordering::Relaxed) {
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+    log::info!("Saving players");
+    log::info!("Saving worlds");
     Err(concat!(
-        "headless engine loop is not ported yet: startup, EULA, properties and player lists are ",
-        "ready, but the dedicated tick loop still lives on the Game type"
+        "headless gameplay loop is not ported yet: the console/lifecycle shell ran, but the ",
+        "dedicated tick loop still lives on the Game type"
     )
     .to_owned())
 }
@@ -161,14 +202,17 @@ mod tests {
     #[test]
     fn run_reports_the_unported_loop_instead_of_pretending() {
         let dir = fixture("loop", true);
-        let args = vec![
+        let startup = prepare(&[
             "--resources".to_owned(),
             dir.join("resources").display().to_string(),
             "--dedicated".to_owned(),
             "--universe".to_owned(),
             dir.display().to_string(),
-        ];
-        assert!(run(&args).unwrap_err().contains("not ported yet"));
+        ])
+        .unwrap();
+        let error = run_with_input(&startup, Some(vec!["help".to_owned(), "stop".to_owned()]))
+            .unwrap_err();
+        assert!(error.contains("gameplay loop is not ported yet"), "{error}");
         fs::remove_dir_all(&dir).unwrap();
     }
 }
