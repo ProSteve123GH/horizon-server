@@ -52,10 +52,14 @@ pub trait ConsoleHost {
     fn is_rcon(&self) -> bool {
         false
     }
-    /// Resolve a name to a player: the user cache first, then vanilla's offline UUID.
+    /// Resolve a name to a player: the user cache first, then vanilla's offline UUID. The UUID is
+    /// derived from the lowercase name, but the name shown in replies keeps the operator's spelling.
     fn resolve(&self, name: &str) -> NameAndId {
-        config::cached_user_by_name(name)
-            .unwrap_or_else(|| NameAndId::offline(&name.to_ascii_lowercase()))
+        config::cached_user_by_name(name).unwrap_or_else(|| {
+            let mut user = NameAndId::offline(&name.to_ascii_lowercase());
+            user.name = name.to_owned();
+            user
+        })
     }
 
     /// `max-players`, reported by `list`.
@@ -478,8 +482,8 @@ mod tests {
         }
     }
 
-    fn scratch() -> (std::path::PathBuf, ServerState, Recorder) {
-        let dir = std::env::temp_dir().join(format!("hz-console-{}", std::process::id()));
+    fn scratch(name: &str) -> (std::path::PathBuf, ServerState, Recorder) {
+        let dir = std::env::temp_dir().join(format!("hz-console-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("server.properties"), "max-players=20\n").unwrap();
@@ -493,7 +497,7 @@ mod tests {
 
     #[test]
     fn stop_sets_the_flag_and_stops() {
-        let (dir, mut state, mut host) = scratch();
+        let (dir, mut state, mut host) = scratch("stop");
         let outcome = dispatch(&mut host, &mut state, &dir.join("server.properties"), "stop");
         assert_eq!(outcome, Outcome::Stop);
         assert!(state.lists.lock().unwrap().stop);
@@ -503,7 +507,7 @@ mod tests {
 
     #[test]
     fn whitelist_add_remove_on_off_and_list() {
-        let (dir, mut state, mut host) = scratch();
+        let (dir, mut state, mut host) = scratch("whitelist");
         let path = dir.join("server.properties");
         dispatch(&mut host, &mut state, &path, "whitelist add Kim0");
         assert!(state.lists.lock().unwrap().white.entries().len() == 1);
@@ -521,7 +525,7 @@ mod tests {
 
     #[test]
     fn ban_pardon_ip_banlist_and_kick() {
-        let (dir, mut state, mut host) = scratch();
+        let (dir, mut state, mut host) = scratch("ban");
         let path = dir.join("server.properties");
         let uuid = 0x00000000_00000000_00000000_000000000001u128;
         host.players.push(OnlinePlayer {
@@ -547,7 +551,7 @@ mod tests {
 
     #[test]
     fn save_toggles_and_list_and_unknown_go_to_the_game() {
-        let (dir, mut state, mut host) = scratch();
+        let (dir, mut state, mut host) = scratch("save");
         let path = dir.join("server.properties");
         dispatch(&mut host, &mut state, &path, "save-off");
         assert!(!state.lists.lock().unwrap().autosave);

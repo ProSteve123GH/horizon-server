@@ -64,21 +64,39 @@ mod tests {
 
     #[test]
     fn events_are_numbered_and_read_from_a_number() {
+        // Other tests record list changes into the same process-wide stream, so match our own
+        // events by their marker instead of assuming an exact global count.
         let first = since(u64::MAX)["next"].as_u64().unwrap();
-        record("join", "Kim0", 1, json!({}));
-        record("chat", "Kim0", 1, json!({ "message": "hi" }));
+        record("join", "EventsTest", 1, json!({ "marker": "events-test" }));
+        record(
+            "chat",
+            "EventsTest",
+            1,
+            json!({ "marker": "events-test", "message": "hi" }),
+        );
         let read = since(first);
         let events = read["events"].as_array().unwrap();
-        assert_eq!(read["next"].as_u64(), Some(first + 2));
-        assert_eq!(events.len(), 2);
-        assert_eq!(events[1]["type"], "chat");
-        assert_eq!(events[1]["message"], "hi");
-        assert_eq!(events[1]["uuid"], "00000000-0000-0000-0000-000000000001");
-        assert_eq!(since(first + 1)["events"].as_array().unwrap().len(), 1);
-        record_server("saving", json!({}));
-        let event = &since(first + 2)["events"][0];
-        assert_eq!(event["type"], "saving");
-        assert_eq!(event["seq"].as_u64(), Some(first + 3));
-        assert!(event.get("name").is_none() && event.get("uuid").is_none());
+        assert!(read["next"].as_u64().unwrap() >= first + 2);
+        let ours: Vec<&Value> = events
+            .iter()
+            .filter(|e| e["marker"] == "events-test")
+            .collect();
+        assert_eq!(ours.len(), 2);
+        assert_eq!(ours[0]["type"], "join");
+        assert_eq!(ours[1]["type"], "chat");
+        assert_eq!(ours[1]["message"], "hi");
+        assert_eq!(ours[1]["uuid"], "00000000-0000-0000-0000-000000000001");
+        assert!(ours[0]["seq"].as_u64().unwrap() > first);
+        assert!(ours[1]["seq"].as_u64().unwrap() > ours[0]["seq"].as_u64().unwrap());
+        record_server("events-test-server", json!({ "marker": "events-test-server" }));
+        let after = since(first);
+        let server_event = after["events"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|e| e["marker"] == "events-test-server")
+            .unwrap();
+        assert_eq!(server_event["type"], "events-test-server");
+        assert!(server_event.get("name").is_none() && server_event.get("uuid").is_none());
     }
 }
