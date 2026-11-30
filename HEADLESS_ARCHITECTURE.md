@@ -109,3 +109,35 @@ Both jobs audited `cargo tree --features engine-headless -i <crate>` and reporte
 `horizon_headless::entry::run` currently fails loudly with `headless engine loop is not ported yet`.
 It is not a running server, not a parity result, and not a release. The remaining work is the
 dedicated tick loop and renderer-coupled module split described above.
+
+## Remaining port backlog (file-level, measured)
+
+The following is the exact work left before `entry::run` can start a real server. Each item is
+derived from the two read-only inventories and the CI results above; none is implemented.
+
+1. `vendor/horizon/crates/horizon-client/src/game/interface/dedicated/mod.rs` (3,272 lines)
+   and siblings `management.rs` (980), `report.rs` (670), `transfer.rs` (405), `status.rs` (250),
+   `missing_mods.rs` (167), `events.rs` (86), `biome_regions.rs` (58): move the 4,869 non-test code
+   lines into `horizon-headless`, replacing `impl Game` with `impl Server`.
+2. `vendor/horizon/crates/horizon-client/src/game.rs:945-2053`: build the smaller `Server` struct
+   from the 38 portable fields identified in the inventory; leave the 8 render/UI fields behind and
+   route them through the `hooks` traits already added to `horizon-headless`.
+3. `vendor/horizon/crates/horizon-client-render/src/{streaming.rs,world.rs,settings.rs,chunk.rs,
+   containers.rs,datapack.rs,effects.rs,light.rs,lod.rs,packs.rs}`: move the server-side half of
+   these data-only modules into a portable crate. This is the prerequisite for step 1: the current
+   `Streaming` and `World` types force `horizon-client-render` (and thus wgpu/winit) into the graph.
+4. `vendor/horizon/crates/horizon-client/src/game/world/levels.rs`, `autosave.rs`,
+   `server_lifecycle/mod.rs`, `world_update.rs`, `initial_spawn.rs`, `server_travel.rs` plus
+   `game.rs:4385` (`tick`) and `:4403` (`tick_world`): port the tick/lifecycle tail. This is the
+   actual engine surface and is far larger than the 8 dedicated files.
+5. `vendor/horizon/crates/horizon-client/src/entry.rs:26-48,92-250`: replace the client entry with
+   the dedicated-only sequence in the "Dedicated-only entry sequence" section above; keep the
+   `horizon-headless::entry` startup validation already implemented.
+6. Re-run `cargo check --no-default-features --features engine-headless`, the two-target builds
+   (`headless-linux-x86_64`, `headless-android-arm64`), the zero-graphics audits, and only then
+   runtime/tablet validation. Version 0.0.2 is gated on that evidence.
+
+Attempted shortcut that is **ruled out by CI**: the generated renderer shim on `headless-server`
+produced 357, then 62, then 1,108 compiler errors (`E0599` 418, `E0609` 225, `E0061` 181) because
+the remaining code calls the real renderer API (388 distinct `wgpu::` paths across 162 files).
+Another shim iteration cannot close this gap; steps 1-5 are required.
