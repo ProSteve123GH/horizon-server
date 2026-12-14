@@ -8,8 +8,9 @@ use std::fs;
 use std::io;
 use std::path::Path;
 
-/// Vanilla 26.3 defaults, verified from upstream `horizon-server-files/src/properties.rs` at commit
-/// a02b2838. Missing keys are appended; operator values are never overwritten.
+/// Vanilla 26.3 defaults from upstream `horizon-server-files/src/properties.rs`, audited at the
+/// pinned upstream commit 6113247b. Missing keys are appended; operator values are never
+/// overwritten.
 pub const MANAGED_DEFAULTS: &[(&str, &str)] = &[
     ("online-mode", "true"),
     ("prevent-proxy-connections", "false"),

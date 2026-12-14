@@ -74,7 +74,8 @@ is deliberately avoided to keep from maxing the server; it belongs in CI. Only l
 4. **Android CLI + winit is unproven** because winit's Android backend expects `android_main()` /
    `AndroidApp` (Android fork `third_party/winit/src/event_loop.rs:101`), not a Termux CLI.
 
-None of these blockers is resolved. No acceptance criterion has been weakened.
+Item 1 (tablet validation) was resolved by owner-run tablet evidence; items 2–4 remain unresolved.
+No acceptance criterion has been weakened.
 
 ## Milestone-one acceptance checklist (TASK.md §0, §8 — Android ARM64 subset)
 
@@ -371,3 +372,40 @@ None of these blockers is resolved. No acceptance criterion has been weakened.
   exclusive ownership: vendoring pinned upstream source (`vendor/**`), prepared-data verifier
   (`src/prepared.rs`), and artifact audit/package scripts (`scripts/**`). Integration lead retains
   `Cargo.toml`, `src/main.rs`, workflows and documentation.
+- 2026-12-14 — **vendor re-sync**: `vendor/horizon/` moved from upstream pin
+  `a02b2838d34f4c99726cca349ec0b4d62c5c8fa5` (2026-11-21) to
+  `6113247bad165b00a2d100cfc366f3be13e42bf8` (2026-12-13, `fix(mods): return typed refusals for
+  registry reads on the section host (#22392)`), about 2,519 commits later. Tracked paths 11,691 →
+  13,486 (13,486 files on disk incl. `SOURCE.md`; upstream `CLAUDE.md` is a symlink to `AGENTS.md`);
+  size 203M → 233M. Every upstream regular file was byte-verified against upstream tree OIDs
+  (`git hash-object` vs tree OID) with no mismatches. Hygiene: no `*.jar`, `horizon-data.bin`,
+  `engine-data.zip`, `.local/`, `target/` or `.git/`. Minecraft pin unchanged (26.3, protocol 777,
+  data-pack format 121, data version 5023, Java 25; `research-lock.json` changed only in accepted
+  manifest/asset-index SHA-1 lists). Patch reconciliation: 4 earlier Android patches are now
+  obsolete because upstream added Android support itself (mod-package `holder`/`local_control` cfg
+  gates, `local_control/unix.rs` peer creds, client-input `keybinds.rs` winit scancode,
+  `window_handler.rs` modifier supplement); the Termux advisory-lock workarounds remain in 6 files /
+  11 marked sites (`horizon-server patch (android):`). Engine seam (`src/engine.rs`,
+  `experiments/engine-link`) updated for upstream API changes: loader returns
+  `horizon_mod_package::selection::StartupPackages::read(&[])`; `horizon_engine_slots::Platform`
+  gained `profiler_rotate`/`profiler_trace_set`/`profiler_trace_take`/`profiler_set_turn`;
+  `install_seal(mod_points::__private::seal)` was removed because `horizon-mod-points` is now an
+  empty crate, and its dependency was dropped from `Cargo.toml`. Root `Cargo.lock` was **not**
+  regenerated (no toolchain here) and needs `cargo generate-lockfile` on a runner
+  (`.github/workflows/update-lock.yml` exists for that). **No `cargo build`/`check`/`test` was run
+  locally**; compile status is unverified until CI, and no runtime or tablet claim is made for this
+  re-vendored tree.
+- 2026-12-14 (follow-up to the re-vendor entry above) — **independent review of the re-vendored tree**
+  checked every advisory-lock call site. Outcome: the reachable
+  `horizon-client/src/mod_content/root_lifetime.rs` lock sites (`lock_shared_from`'s `lock_shared`
+  and mark-clearing `unlock`/`try_lock`; `lock_exclusive`'s `try_lock`) were **patched** in this
+  round as Termux lock workarounds (`horizon-server patch (android):`), bringing the patched set to
+  6 files / 11 marked sites. Two lock sites are **known but not reachable from this product and are
+  intentionally left unpatched**: `horizon-mod-package/src/sdk.rs::unpack` (behind the `prebuilt`
+  feature, which this product does not enable) and upstream's own
+  `crates/horizon-server/src/supervisor.rs::lock` (that crate is not linked). Details in
+  `vendor/horizon/SOURCE.md` §10. **Still pending: `Cargo.lock` regeneration on a runner**
+  (`cargo generate-lockfile` via `.github/workflows/update-lock.yml`) — `Cargo.lock` still lists
+  `horizon-mod-points` as a dependency of the root `horizon-server` package although `Cargo.toml` no
+  longer declares it, so `--locked` CI will fail until the regenerated lock is committed. **No build
+  or test was run locally.**

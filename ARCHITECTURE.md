@@ -19,7 +19,7 @@ may be reachable from the headless path. No Java/JDK, Python, Docker, launcher, 
 `horizon-client`, `horizon-prepare` or helper executable at runtime. Mojang inputs are downloaded
 and verified by the binary at runtime and stored outside it; nothing Mojang-derived is distributed.
 
-## Current upstream baseline (from `horizon-rust/horizon` docs, observed 2026-11-24)
+## Current upstream baseline (from `horizon-rust/horizon` docs, re-observed 2026-12-14)
 
 - The dedicated server today is the game itself run headless:
   `horizon-client --resources <prepared> --dedicated [--nogui] [--port N] [--world NAME] [--universe DIR] [--initSettings]`
@@ -33,6 +33,11 @@ and verified by the binary at runtime and stored outside it; nothing Mojang-deri
   the new product must add automatic verified bootstrap from official Mojang endpoints.
 - Version pins, vanilla parity and layer direction (`docs/layers.md`) come from upstream; the
   Android fork contributes its Rust download/import and table reconstruction code.
+- This baseline was read from the vendored snapshot `vendor/horizon/`, currently pinned at
+  `6113247bad165b00a2d100cfc366f3be13e42bf8` (2026-12-13). Upstream now includes Android `cfg`
+  support in several crates (mod-package `holder`/`local_control` gating, winit key handling in
+  client-input and the window handler), so `horizon-server`'s Android patches shrank to the Termux
+  advisory-lock workarounds (6 files / 11 sites, listed in `vendor/horizon/SOURCE.md` §10).
 
 ## Proposed binary modes
 

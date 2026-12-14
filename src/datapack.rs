@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 use serde::Deserialize;
 use zip::ZipArchive;
 
-/// Pinned by upstream 26.3 `crates/horizon-core/src/version.rs` at commit a02b2838.
+/// Pinned by upstream 26.3 `crates/horizon-core/src/version.rs` at commit 6113247b: `(121, 0)`.
 pub const DATA_PACK_FORMAT: i64 = 121;
 
 #[derive(Debug)]

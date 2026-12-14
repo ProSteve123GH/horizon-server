@@ -5,10 +5,9 @@ pub mod content;
 pub mod dependencies;
 pub mod enabled;
 pub mod game_identity;
-// horizon-server patch: the dedicated CLI runs on Android too, where entry::prepare() uses holder.
 #[cfg(all(
     feature = "runtime-process",
-    any(target_os = "linux", target_os = "macos", target_os = "android", windows)
+    any(target_os = "linux", target_os = "macos", windows)
 ))]
 pub mod holder;
 pub mod icon;
@@ -19,10 +18,9 @@ pub mod internals;
 #[cfg(all(windows, feature = "junction"))]
 pub mod junction;
 pub mod layouts;
-// horizon-server patch: same Android target support as holder above.
 #[cfg(all(
     feature = "runtime-process",
-    any(target_os = "linux", target_os = "macos", target_os = "android", windows)
+    any(target_os = "linux", target_os = "macos", windows)
 ))]
 pub mod local_control;
 #[cfg(feature = "runtime-process")]
@@ -48,4 +46,4 @@ pub use manifest::{Capability, Manifest, Package, find};
 #[cfg(feature = "prebuilt")]
 pub use mod_surface;
 /// The SDK's build-pinned data files and their common header.
-pub use point_shape::build_data;
+pub use mod_surface::build_data;

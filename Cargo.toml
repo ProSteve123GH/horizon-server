@@ -18,7 +18,6 @@ engine = [
     "dep:horizon-mod-package",
     "dep:horizon-engine-slots",
     "dep:horizon-mod-api",
-    "dep:horizon-mod-points",
     "dep:horizon-guest-stack",
 ]
 
@@ -34,7 +33,6 @@ horizon-mod-package = { path = "vendor/horizon/crates/horizon-mod-package", defa
 # Pre-entry platform providers that upstream's mod host installs for us. None of these pull wasmtime.
 horizon-engine-slots = { path = "vendor/horizon/crates/horizon-engine-slots", optional = true }
 horizon-mod-api = { path = "vendor/horizon/crates/horizon-mod-api", optional = true }
-horizon-mod-points = { path = "vendor/horizon/crates/horizon-mod-points", optional = true }
 horizon-guest-stack = { path = "vendor/horizon/crates/horizon-guest-stack", optional = true }
 
 # Same patched third-party crates as pinned upstream 26.3.

@@ -40,7 +40,8 @@ impl Drop for Locked {
 }
 
 pub fn locked(file: File, mode: LockMode) -> Result<Locked, std::fs::TryLockError> {
-    // horizon-server patch: Termux does not support advisory locks; keep the file guard only.
+    // horizon-server patch (android): Termux has no advisory file locks; the guard still owns
+    // the open file and the in-process registry keeps callers serialized.
     #[cfg(not(target_os = "android"))]
     match mode {
         LockMode::Shared => file.try_lock_shared(),

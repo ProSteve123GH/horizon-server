@@ -332,6 +332,10 @@ pub(super) fn hold(out: &Path) -> io::Result<()> {
                 .create(true)
                 .truncate(false)
                 .open(use_path(out))?;
+            // horizon-server patch (android): Termux has no advisory file locks. The file stays
+            // open in HELD for its timestamp; one server process per Termux home makes the
+            // shared lock unnecessary.
+            #[cfg(not(target_os = "android"))]
             file.lock_shared()?;
             held.push((out.into(), file));
             held.len() - 1
@@ -390,17 +394,18 @@ fn remove_unused(out: &Path) -> io::Result<()> {
     };
     let building = open(lock_path(out))?;
     let using = open(use_path(out))?;
-    // horizon-server patch: skip advisory locks on Android/Termux filesystems.
-    #[cfg(not(target_os = "android"))]
     for lock in [&building, &using] {
+        // horizon-server patch (android): Termux has no advisory file locks; with one server
+        // process per home nothing else can hold these files, so prune proceeds.
+        #[cfg(target_os = "android")]
+        let _ = lock;
+        #[cfg(not(target_os = "android"))]
         match lock.try_lock() {
             Ok(()) => {}
             Err(fs::TryLockError::WouldBlock) => return Ok(()),
             Err(fs::TryLockError::Error(e)) => return Err(e),
         }
     }
-    #[cfg(target_os = "android")]
-    let _ = (&building, &using);
     // The marker first: a folder half deleted is never taken for a built one.
     match fs::remove_file(marker_path(out)) {
         Err(e) if e.kind() != io::ErrorKind::NotFound => return Err(e),
@@ -421,7 +426,12 @@ pub(super) fn build(vanilla: &Path, packs: &[Pack], out: &Path) -> io::Result<()
         .create(true)
         .truncate(false)
         .open(lock_path(out))?;
+    // horizon-server patch (android): Termux has no advisory file locks; the lock file is kept
+    // open until this build finishes, and one server process per home needs no OS lock.
+    #[cfg(not(target_os = "android"))]
     lock.lock()?;
+    #[cfg(target_os = "android")]
+    let _ = &lock;
     let vanilla_key = absolute(vanilla)?;
     let marker_path = marker_path(out);
     let signature = pack_signature(packs);

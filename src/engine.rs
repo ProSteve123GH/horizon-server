@@ -31,7 +31,8 @@ fn run_engine_seam(_args: &[String]) -> Result<(), String> {
     // threads still get their properly sized stacks from the guest-stack builder.
     #[cfg(not(target_os = "android"))]
     horizon_guest_stack::prepare_main();
-    let _ = horizon_engine_slots::install_seal(mod_points::__private::seal);
+    // horizon-mod-points is empty now (#19576): the seal has a default, so no provider is
+    // installed here.
     mod_api::__private::initialize()
         .map_err(|reason| format!("mod platform initialization failed: {reason}"))?;
     let _ = horizon_engine_slots::install_platform(horizon_engine_slots::Platform {
@@ -43,6 +44,10 @@ fn run_engine_seam(_args: &[String]) -> Result<(), String> {
         profiler_stop: mod_api::__private::profiler::stop,
         profiler_summary: mod_api::__private::profiler::summary,
         profiler_firefox_profile: mod_api::__private::profiler::firefox_profile,
+        profiler_rotate: mod_api::__private::profiler::rotate,
+        profiler_trace_set: mod_api::__private::profiler::trace_set,
+        profiler_trace_take: mod_api::__private::profiler::trace_take,
+        profiler_set_turn: mod_api::__private::profiler::set_turn,
     });
 
     let startup = horizon_client::entry::prepare();
@@ -50,7 +55,9 @@ fn run_engine_seam(_args: &[String]) -> Result<(), String> {
         horizon_mod_package::runtime::Runtime::default(),
         |_native: &horizon_mod_package::runtime::Runtime,
          _launch: &horizon_mod_package::selection::LaunchArguments|
-         -> (Vec<&'static str>, ()) { (Vec::new(), ()) },
+         -> (horizon_mod_package::selection::StartupPackages, ()) {
+            (horizon_mod_package::selection::StartupPackages::read(&[]), ())
+        },
         horizon_client::entry::CodeRuntime {
             initialize: |_inventory| {},
             refusal: |_id| None,

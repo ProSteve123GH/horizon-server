@@ -6,12 +6,12 @@ below. It is kept in this standalone `horizon-server` product repository purely 
 architecture/protocol/parity reference. Nothing here was built, tested, run or modified by the
 snapshot process, and no game content is bundled.
 
-> **Completeness status (updated):** this tree is now a **complete mirror of every git-tracked
-> file** in the pinned upstream commit — all **11,691** tracked paths are present at their exact
-> upstream-relative paths. The `cargo metadata --no-deps` workspace resolves successfully (77
-> workspace members). It still contains **no Mojang content**. See **section 9** for the exact
-> restore commands and verification results. Sections 2–4 below record the *initial* subset
-> snapshot and are superseded where they describe included/excluded paths.
+> **Completeness status (updated 2026-12-14):** this tree is a **complete mirror of every
+> git-tracked file** in the pinned upstream commit `6113247b` — all **13,486** tracked paths are
+> present at their exact upstream-relative paths, plus this `SOURCE.md` (**13,486** files on disk;
+> upstream's `CLAUDE.md` is a symlink to `AGENTS.md`). Size on disk: **233M**. It contains **no
+> Mojang content**. See **section 9** for the current verification results. Sections 2–4 and 8 below
+> record the *initial* `a02b2838` snapshot process and are kept as historical record.
 
 ## 1. Exact provenance
 
@@ -19,17 +19,24 @@ snapshot process, and no game content is bundled.
 | --- | --- |
 | Repository URL | `https://github.com/horizon-rust/horizon` |
 | Git transport used | HTTPS (`https://github.com/horizon-rust/horizon.git`) |
-| Pinned commit | `a02b2838d34f4c99726cca349ec0b4d62c5c8fa5` |
-| Commit subject | `tooling(parity): add 8 movement scenarios and phased teleport comparison to wire_stream (#19275)` |
-| Commit author | Nikita Maximilian Grimm `<github@nikitagrimm.de>` |
-| Commit date | `2026-11-21T00:35:49Z` (`Sat Nov 21 01:35:49 2026 +0100`) |
-| Default branch at retrieval | `main`; remote `HEAD` was `2743ed5b7eeb9f062637224634178525d3bbb5ed` |
+| Pinned commit | `6113247bad165b00a2d100cfc366f3be13e42bf8` |
+| Commit subject | `fix(mods): return typed refusals for registry reads on the section host (#22392)` |
+| Commit date | `2026-12-13` |
+| Default branch | `main` |
 | License | LGPL-3.0 — preserved verbatim in `LICENSE` and `THIRD_PARTY_NOTICES.md` |
+
+This is the second pin of this snapshot: the tree was originally taken at
+`a02b2838d34f4c99726cca349ec0b4d62c5c8fa5` (2026-11-21, sections 2–4 and 8) and re-synced to
+`6113247b` (2026-12-13, ~2,519 commits later). The live upstream repository may be newer than this
+pin; do not assume this tree is current.
 
 The local reference checkout `/root/horizon-upstream` named in the repository instructions no longer
 exists, so the snapshot was fetched fresh from GitHub.
 
 ## 2. Retrieval commands (exact)
+
+*Historical record: this describes the original `a02b2838` snapshot process. Current pin, counts and
+size are in section 9.*
 
 The canonical codeload tarball endpoint was attempted first and failed with `curl: (28) SSL
 connection timeout` after repeated retries:
@@ -95,7 +102,8 @@ for the integration lead to review.
 
 ## 3. Included paths
 
-*Initial snapshot only — superseded by section 9, which made the tree complete.*
+*Historical record of the original `a02b2838` snapshot; current numbers are in section 9.
+Initial snapshot only — superseded by section 9, which made the tree complete.*
 
 - `LICENSE`, `THIRD_PARTY_NOTICES.md` (upstream attribution and licence text)
 - `Cargo.toml`, `Cargo.lock`
@@ -109,7 +117,8 @@ for the integration lead to review.
 
 ## 4. Excluded paths and artifacts
 
-*Initial snapshot only — superseded by section 9. The only artifacts still excluded are those
+*Historical record of the original `a02b2838` snapshot; current numbers are in section 9.
+Initial snapshot only — superseded by section 9. The only artifacts still excluded are those
 listed below that are not part of upstream's tracked tree (`.git/`, `.local/`, `target/`, `*.jar`,
 `horizon-data.bin`, `engine-data.zip`); all other upstream-tracked paths are now present.*
 
@@ -157,6 +166,9 @@ is the only file added by the snapshot process.
 
 ## 8. Restored git-tracked binary fixtures (buildability)
 
+*Historical record: this describes the original `a02b2838` snapshot process. Current pin, counts and
+size are in section 9.*
+
 The initial snapshot pruned every git-tracked binary file, which left it a reference tree rather
 than a build tree: vendored Rust sources pull in fonts, sprites, SDK archives and test fixtures
 with `include_bytes!`. To make the snapshot buildable, **212 git-tracked binary files** were
@@ -179,97 +191,92 @@ under the project's LGPL-3.0 / third-party notices). The two `include_str!` text
 (`docs/modpacks/atm10-mods.csv` and `docs/parity/random-chance-seeded.jsonl`) previously noted as
 out of scope were subsequently restored with the full tracked tree in section 9.
 
-## 9. Full tracked-tree restore (completeness)
+## 9. Full tracked-tree completeness and verification
 
-The earlier snapshot copied only selected directories, so upstream's root `Cargo.toml` listed
-workspace members (e.g. `docs/modding/examples`, `benchmarks`, `launcher`, `packaging`, `tests`,
-`xtask`, `mods`) whose manifests were missing. `cargo metadata --no-deps --manifest-path
-vendor/horizon/Cargo.toml` therefore failed with `failed to load manifest for workspace member
-.../docs/modding/examples`. The tree was completed by restoring **every git-tracked file** from
-the pinned commit.
+The tree is a complete mirror of every git-tracked path in the pinned upstream commit, so
+upstream's root `Cargo.toml` workspace members (e.g. `docs/modding/examples`, `benchmarks`,
+`launcher`, `packaging`, `tests`, `xtask`, `mods`) all have their manifests present.
 
-Source of truth: the existing blobless partial clone at `/root/scratch/upstream`, verified as
-`HEAD` = `FETCH_HEAD` = `a02b2838d34f4c99726cca349ec0b4d62c5c8fa5`.
+Method (repeated for each sync): list the pinned commit's tracked paths with
+`git ls-tree -r --name-only <commit>`, materialise any missing path byte-for-byte from the partial
+clone's object store with `git cat-file --batch` (never overwriting an existing path), and then
+hash-verify every regular file against the upstream tree OIDs. `CLAUDE.md` is a symlink to
+`AGENTS.md` upstream and is not counted as a regular file.
 
-```sh
-git -C /root/scratch/upstream rev-parse HEAD FETCH_HEAD   # both a02b2838...
-git -C /root/scratch/upstream ls-tree -r --name-only FETCH_HEAD > /tmp/upstream_tracked.txt
-# 11,691 tracked paths
-```
+### Current sync (2026-12-14) — `6113247b`
 
-Every tracked path was checked against `vendor/horizon/`; 1,713 were absent. All 1,713 missing
-blobs were already present locally in the partial clone's object store (`GIT_NO_LAZY_FETCH=1
-git cat-file --batch-check` reported 0 missing), so no network fetch was needed. Missing files
-were materialised byte-for-byte from `FETCH_HEAD:<path>` with a single `git cat-file --batch`
-process, using `mkdir -p` for parent directories and refusing to overwrite any path that already
-existed. The 1,713 restored files were all upstream text/source files (`.rs`, `.java`, `.py`,
-`.md`, `.json`, `.yml`, `.toml`, `.svg`, `.nix`, shell scripts, etc.) — no binary blob was
-missing. Categories: `launcher/` (420), `mods/` (417), `docs/` (396), `tests/` (344),
-`benchmarks/` (42), `.github/` (35), `packaging/` (24), `nix/` (8), `xtask/` (5), `roadmap/` (4),
-`LICENSES/` (2), `.githooks/` (2), and root/meta files (`AGENTS.md`, `CLAUDE.md`,
-`CONTRIBUTING.md`, `GOVERNANCE.md`, `README.md`, `ROADMAP.md`, `clippy.toml`, `flake.lock`,
-`flake.nix`, `.gitignore`, `.gitattributes`, `.dockerignore`, `.coderabbit.yaml`, `.claude/`).
+Re-synced from the previous pin `a02b2838d34f4c99726cca349ec0b4d62c5c8fa5` (2026-11-21) to
+`6113247bad165b00a2d100cfc366f3be13e42bf8` (2026-12-13), about 2,519 commits later. Every upstream
+regular file was byte-verified against the upstream tree OIDs (`git hash-object` vs tree OID) by
+the sync process: **all matched, 0 mismatches**.
 
-Verification results (exact commands and outputs):
+| Check | Previous pin (`a02b2838`) | Current pin (`6113247b`) |
+| --- | --- | --- |
+| Upstream tracked paths | 11,691 | 13,486 |
+| Files on disk under `vendor/horizon` | 11,692 (tracked + `SOURCE.md`) | 13,486 (13,485 tracked regular files + `SOURCE.md`; `CLAUDE.md` is a symlink) |
+| `du -sh vendor/horizon` | 203M | 233M |
+| Byte-level hash verification of every regular file | — | all matched upstream tree OIDs |
+| `*.jar` / `horizon-data.bin` / `engine-data.zip` present | none | none |
+| `.local/` / `target/` / `.git/` under `vendor/horizon` | none | none |
 
-| Check | Result |
-| --- | --- |
-| `git -C /root/scratch/upstream ls-tree -r --name-only FETCH_HEAD \| wc -l` | 11,691 |
-| Upstream tracked paths missing on disk after restore | 0 |
-| `find vendor/horizon -type f \| wc -l` | 11,692 (11,691 tracked + this `SOURCE.md`) |
-| `du -sh vendor/horizon` | 203M |
-| `find vendor/horizon \( -name '*.jar' -o -name 'horizon-data.bin' -o -name 'engine-data.zip' \) -print` | empty |
-| `.local/` / `target/` directories under `vendor/horizon` | none |
-| `cargo metadata --no-deps --format-version 1 --manifest-path vendor/horizon/Cargo.toml` | exit 0 — 77 workspace members, root `/root/horizon-server/vendor/horizon` |
+The previous numeric rows (11,691 tracked paths, 11,692 files, 203M) were measured at the old pin
+and remain in this table only as the historical comparison column.
 
-The 1,713 newly restored files join the 212 binaries restored in section 8, giving a complete,
-parseable, build-oriented reference tree. **No Mojang content is included:** no game/server JARs,
-assets, decompiled source, generated resource folders, `.local/`, prepared data
-(`horizon-data.bin`), `engine-data.zip`, or real player/world data — none of these exist in the
-upstream commit's tracked tree, and the exclusion check above is empty. All content remains
-upstream's LGPL-3.0 source-controlled material. No build/test/clippy was run; no commit was made.
+**No Mojang content is included:** no game/server JARs, assets, decompiled source, generated
+resource folders, `.local/`, prepared data (`horizon-data.bin`), `engine-data.zip`, or real
+player/world data — none of these exist in the upstream commit's tracked tree. All content remains
+upstream's LGPL-3.0 source-controlled material. No build/test/clippy was run for this sync.
 
 ## 10. Downstream patch for the Android ARM64 CLI (horizon-server)
 
 `horizon-server` re-execs itself with a private flag and enters the dedicated game loop through
-`horizon_client::entry::prepare()`/`start()`. On `aarch64-linux-android`, upstream's
-`horizon-mod-package` compiled `runtime_leases.rs`, which references `crate::holder`, while
-`holder`/`local_control` were gated to `linux`, `macos` and `windows` only. That produced E0433 and
-E0277 (`could not compile horizon-mod-package`) in CI run 45324523961.
+`horizon_client::entry::prepare()`/`start()`. The vendor tree is patched only where Termux's
+filesystem cannot provide advisory file locks. Each patched site is marked with the inline comment
+`horizon-server patch (android):` so it can be found and re-checked after every upstream sync.
 
-Minimal downstream patch applied here: add `target_os = "android"` to the two `cfg(all(...))` blocks
-in `crates/horizon-mod-package/src/lib.rs` that gate `holder` and `local_control`. No mod runtime is
-added — `horizon-mod-host`/wasmtime are still absent from the dependency graph. The patch is
-documented inline beside each change. Upstream's original file is otherwise unchanged.
+### Still applied: Termux advisory-lock workarounds (6 files, 11 marked sites)
 
-A follow-up cross-compile error (CI run 45325742272) was E0425 `cannot find value uid` in
-`crates/horizon-mod-package/src/local_control/unix.rs:193`: `peer()` obtained credentials only under
-`target_os = "linux"` or `"macos"`. Second minimal patch: extend the Linux `SO_PEERCRED` branch with
-`target_os = "android"` (Bionic exposes the same socket option). Inline comment marks the change.
+| File | Function / site |
+| --- | --- |
+| `crates/horizon-client-render/src/logging.rs` | `open_latest` (skip `try_lock`) |
+| `crates/horizon-client/src/save.rs` | `SessionLock::acquire` `try_lock`/`unlock` no-ops; `is_locked` returns false |
+| `crates/horizon-client-render/src/packs/cache.rs` | skip `lock_shared` (line 335), `try_lock` loop (line 398) and `lock` (line 429) |
+| `crates/horizon-mod-package/src/locks.rs` | `locked` (skip the OS lock) |
+| `crates/horizon-mod-package/src/install_lock.rs` | skip the OS lock |
+| `crates/horizon-client/src/mod_content/root_lifetime.rs` | `lock_shared_from` (skip `lock_shared` and the `unlock`/`try_lock` mark clearing); `lock_exclusive` (skip `try_lock`) |
 
-A third cross-compile error (CI run 45326517856) was E0432/E0599 in
-`crates/horizon-client-input/src/keybinds.rs`: `winit::platform::scancode` and `to_scancode()` are not
-available on Android. Third minimal patch: gate that import and call behind
-`#[cfg(not(target_os = "android"))]`, returning 0 on Android (the dedicated server never reads
-physical-key scan codes). No gameplay behavior on desktop clients is changed.
+The lock files are still created and the guards still carry/close them; only the unsupported OS lock
+call is omitted. Desktop behavior is unchanged. Evidence: a real tablet run (2026-11-24,
+`crash-2026-11-24_16.32.29-server.txt`) showed
+`could not open .../logs/latest.log: try_lock() not supported`, and a later run reached world
+loading and failed with `<world> is already open in another instance` from
+`save.rs::SessionLock::acquire`.
 
-A fourth cross-compile error (CI run 45327640706) was E0432/E0599 in
-`crates/horizon-client/src/game/runtime/window_handler.rs`: `winit::platform::modifier_supplement`
-and `key_without_modifiers()` are also unavailable on Android. Fourth minimal patch: gate them off
-on Android and use `event.logical_key.clone()` for the layout name there (a follow-up compile error
-in CI run 45329349790 showed the field is `logical_key` in winit 0.30). The dedicated server has no
-keyboard input; desktop behavior is unchanged.
+### Now obsolete: four earlier patches superseded by upstream Android support
 
-A real tablet run (2026-11-24, `crash-2026-11-24_16.32.29-server.txt`) showed
-`could not open .../logs/latest.log: try_lock() not supported` on Termux's filesystem. Fifth minimal
-patch: in `crates/horizon-client-render/src/logging.rs::open_latest`, skip `try_lock()` on Android
-while still opening the `.lock` file for `Latest`. Desktop logging/locking is unchanged.
+Upstream now handles Android itself in these places, so the patches were dropped when re-syncing
+to `6113247b`:
 
-A later tablet run reached world loading and failed with
-`<world> is already open in another instance` from `crates/horizon-client/src/save.rs::SessionLock
-::acquire`, the same unsupported-advisory-lock problem. Sixth batch patch (all gated to Android):
-skip `try_lock()` in `save.rs::SessionLock::acquire`, make `save.rs::is_locked` return false, skip the
-lock loop in `horizon-client-render/src/packs/cache.rs`, and skip file locks in
-`horizon-mod-package/src/locks.rs::locked` and `install_lock.rs`. The lock files are still created
-and the guards still carry/close them; only the unsupported OS lock call is omitted. Desktop
-behavior is unchanged.
+- `crates/horizon-mod-package/src/lib.rs` — `target_os = "android"` added to the `holder` /
+  `local_control` cfg gates.
+- `crates/horizon-mod-package/src/local_control/unix.rs` — `SO_PEERCRED` peer credentials extended
+  to Android.
+- `crates/horizon-client-input/src/keybinds.rs` — winit scancode import/call gated off on Android.
+- `crates/horizon-client/src/game/runtime/window_handler.rs` — winit modifier supplement gated off
+  on Android.
+
+No mod runtime is added by any patch: `horizon-mod-host`/wasmtime remain absent from the
+dependency graph.
+
+### Known lock sites intentionally left unpatched
+
+Found by an independent review of every advisory-lock call in the tree. Neither is reachable from
+the `horizon-server` product, so neither is patched:
+
+| File | Site | Why not patched |
+| --- | --- | --- |
+| `crates/horizon-mod-package/src/sdk.rs` | `unpack` → `lock(into, std::fs::File::try_lock)` (line 865); `lock` itself is `#[cfg(feature = "prebuilt")]` | The `prebuilt` feature is not enabled for this product (`horizon-mod-package = { default-features = false }`, features `index`, `junction`, `runtime-process`), so the code is not compiled in. |
+| `crates/horizon-server/src/supervisor.rs` | `lock(dir)` → `file.try_lock()` (line 64) | Upstream's own supervisor crate; this product's `horizon-server` is a separate root crate and does not depend on vendored `crates/horizon-server`. |
+
+The remaining reachable lock sites in the linked client crates are the patched ones in the table
+above, including `crates/horizon-client/src/mod_content/root_lifetime.rs`.

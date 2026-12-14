@@ -19,7 +19,9 @@ fn main() {
         horizon_mod_package::runtime::Runtime::default(),
         |_native: &horizon_mod_package::runtime::Runtime,
          _launch: &horizon_mod_package::selection::LaunchArguments|
-         -> (Vec<&'static str>, ()) { (Vec::new(), ()) },
+         -> (horizon_mod_package::selection::StartupPackages, ()) {
+            (horizon_mod_package::selection::StartupPackages::read(&[]), ())
+        },
         horizon_client::entry::CodeRuntime {
             initialize: |_inventory| {},
             refusal: |_id| None,
