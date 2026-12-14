@@ -108,7 +108,7 @@ fn lock_shared_from(root: &Path, mut opened: Option<fs::File>) -> Option<fs::Fil
                 // lock to release or retake, so treat the exclusive lock as taken and let the
                 // current-file check below clear the mark.
                 #[cfg(target_os = "android")]
-                let locked: Result<(), fs::TryLockError> = Ok(());
+                let locked: std::result::Result<(), fs::TryLockError> = Ok(());
                 #[cfg(not(target_os = "android"))]
                 let locked = file.try_lock();
                 match locked {
@@ -149,7 +149,7 @@ fn lock_exclusive(root: &Path) -> std::io::Result<Exclusive> {
     // horizon-server patch (android): Termux has no advisory file locks; the exclusive lock is
     // treated as taken, so a current file is still pruned and a replaced name still counts as held.
     #[cfg(target_os = "android")]
-    let taken: Result<(), fs::TryLockError> = Ok(());
+    let taken: std::result::Result<(), fs::TryLockError> = Ok(());
     #[cfg(not(target_os = "android"))]
     let taken = file.try_lock();
     match taken {
